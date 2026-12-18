@@ -4,16 +4,26 @@ import { resetDemoData } from './data/api';
 import { getRole } from './data/session';
 import About from './pages/About';
 import ErrorPage from './pages/ErrorPage';
-import Home, { loader as homeLoader } from './pages/Home';
-import IssueDetail, { action as commentAction, loader as issueLoader, supportAction } from './pages/IssueDetail';
-import Issues, { loader as issuesLoader } from './pages/Issues';
-import NewPetition, { action as newPetitionAction, loader as newPetitionLoader } from './pages/NewPetition';
-import PetitionDetail, { action as signAction, loader as petitionLoader } from './pages/PetitionDetail';
-import Petitions, { loader as petitionsLoader } from './pages/Petitions';
-import OfficialDashboard, { loader as officialLoader, statusAction } from './pages/OfficialDashboard';
-import PriorityBoard, { loader as priorityLoader } from './pages/PriorityBoard';
-import ReportIssue, { action as reportAction } from './pages/ReportIssue';
-import Welcome, { action as welcomeAction } from './pages/Welcome';
+import Home from './pages/Home';
+import IssueDetail from './pages/IssueDetail';
+import Issues from './pages/Issues';
+import NewPetition from './pages/NewPetition';
+import OfficialDashboard from './pages/OfficialDashboard';
+import PetitionDetail from './pages/PetitionDetail';
+import Petitions from './pages/Petitions';
+import PriorityBoard from './pages/PriorityBoard';
+import ReportIssue from './pages/ReportIssue';
+import Welcome from './pages/Welcome';
+import { loader as homeLoader } from './loaders/home';
+import { action as commentAction, loader as issueLoader, supportAction } from './loaders/issueDetail';
+import { loader as issuesLoader } from './loaders/issues';
+import { action as newPetitionAction, loader as newPetitionLoader } from './loaders/newPetition';
+import { loader as officialLoader, statusAction } from './loaders/official';
+import { action as signAction, loader as petitionLoader } from './loaders/petitionDetail';
+import { loader as petitionsLoader } from './loaders/petitions';
+import { loader as priorityLoader } from './loaders/priority';
+import { action as reportAction } from './loaders/report';
+import { action as welcomeAction } from './loaders/welcome';
 
 export const router = createBrowserRouter([
   // first screen: "Citizen or Official?"

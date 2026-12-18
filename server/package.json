@@ -1,0 +1,20 @@
+{
+  "name": "komsolook-server",
+  "version": "1.0.0",
+  "description": "REST API + SQLite database for Komšolook",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/index.js",
+    "reset-db": "node --disable-warning=ExperimentalWarning src/seed.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.3.0",
+    "nodemailer": "^10.6.7"
+  }
+}

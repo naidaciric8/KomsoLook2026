@@ -1,0 +1,14 @@
+{
+  "name": "komsolook",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Komšolook – neighbours report local issues, support each other and start petitions. CS412 project.",
+  "scripts": {
+    "setup": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "reset-db": "npm run reset-db --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

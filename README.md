@@ -1,0 +1,197 @@
+# Komšolook 🧡 – Your street. Your voice.
+
+A community platform where neighbours **report local issues**, **support each other's reports** and **start online
+petitions**, so the most urgent problems get prioritised and sent to local authorities.
+
+> CS412 Web Application Development – final project
+> Social responsibility topic: **community support / local infrastructure & safety**
+
+---
+
+## 1. The problem
+
+Potholes, broken street lights, overflowing bins and dangerous crossings are usually reported in Facebook groups or
+not at all. Single complaints get lost, the same problem is reported ten times, and the municipality has no idea
+which problem affects the most people.
+
+## 2. Our solution
+
+| Feature | What it does |
+| --- | --- |
+| 📸 **Report an issue** | 4-step form: category, description & severity, location, optional photo |
+| ✋ **"Me too" support** | One click per neighbour. Every support raises the priority score |
+| 📊 **Priority board** | All open issues ranked by a transparent score (see formula below) |
+| 📬 **Automatic escalation** | At **15 supports** an issue is automatically *sent* to the responsible authority |
+| 🖊️ **Petitions** | Start a petition (optionally linked to an issue), collect signatures, delivered at the goal |
+| 💬 **Comments & timeline** | Neighbours add updates, every status change is shown on a timeline |
+| 🏛️ **Authority view** | Demo switch on the priority board – a municipality worker can mark issues *in progress / resolved* |
+| 🔍 **Search & filters** | Filter by category, city (all of Bosnia and Herzegovina), status; sort by priority, newest, most supported |
+| 📱 **Responsive** | Works on phones, tablets and desktops |
+| 🌍 **Bosnian / English** | Language switch in the header, remembered in `localStorage` |
+| 🌙 **Dark / light theme** | Theme switch in the header; first visit follows the operating system setting |
+
+### Priority formula
+
+```
+score = severity × 10 + supports × 3 + days open (max 30) + petition signatures ÷ 10
+severity: low = 1, medium = 2, high = 3, critical = 4
+Critical ≥ 100 · High ≥ 70 · Medium ≥ 40 · Low < 40     (resolved issues = 0)
+```
+
+---
+
+## 3. Tech stack (everything we covered in class)
+
+| Part | Technology |
+| --- | --- |
+| Frontend | **React 19 + TypeScript**, built with **Vite** |
+| Routing, data loading & forms | **React Router** (`createBrowserRouter`, `loader`, `action`, `<Form>`, `useFetcher`) |
+| State & effects | React Hooks: `useState`, `useEffect`, `useRef`, `useContext` + custom hooks |
+| Language & theme | **React Context** (`i18n/SettingsContext.tsx`) + CSS variables with `[data-theme='dark']` |
+| Styling | Plain **CSS** with CSS variables, Flexbox, Grid, media queries |
+| Backend | **Node.js + Express** REST API |
+| Database | **SQLite** (built into Node.js – `node:sqlite`), plain SQL queries |
+| E-mail | **Nodemailer** + Gmail (optional, settings in `server/.env`) |
+
+---
+
+## 4. How to run it
+
+Requirements: **Node.js 22.13 or newer** (`node -v` to check). Download from https://nodejs.org (LTS).
+
+```bash
+# 1. install everything (root, server and client) – only the first time
+npm run setup
+
+# 2. start backend + frontend together
+npm run dev
+```
+
+Open **http://localhost:5173** 🎉
+
+- API runs on http://localhost:4000 (Vite forwards every `/api` request to it).
+- The database file is created automatically in `server/data/komsolook.db` and filled with demo data.
+- `npm run reset-db` (or the *Reset demo data* button in the footer) puts the demo data back – do it before presenting.
+
+---
+
+## 4b. E-mail to the authority (optional)
+
+When a report reaches 15 supports (or an official sets it to "sent"), the server sends an
+**urgent e-mail** (marked as important) with the title, description, location, category, number of supports
+and a link to the report. Code: `server/src/mailer.js`, called from `toggleSupport()` and `updateIssueStatus()`
+in `server/src/repository.js`.
+
+To turn it on:
+
+1. Create a Gmail address for the demo, turn on 2-Step Verification and create an **App password**.
+2. Copy `server/.env.example` to `server/.env` and fill in `MAIL_USER`, `MAIL_APP_PASSWORD` and `MAIL_TO`.
+3. Restart `npm run dev`.
+
+Without `server/.env` the app works normally and just skips the e-mail. `.env` is in `.gitignore`, so the password never goes to GitHub.
+
+## 4c. Citizens and officials
+
+The first screen asks **"Who are you?"**:
+
+- **Citizen** – enters right away, no account. Reports can even be anonymous (leave the name empty).
+- **Official** – types the official password (`OFFICIAL_PASSWORD` in `server/.env`). The server checks it
+  and returns a random token (`server/src/auth.js`). The token is saved in `localStorage` and sent as
+  `Authorization: Bearer <token>`. Only requests with a valid token may change a status
+  (`PATCH /api/issues/:id/status` uses the `requireOfficial` middleware).
+- Officials see everything a citizen sees **plus** the **Official view** (`/official`): all reports in a table,
+  the most urgent first, with filters and a status select.
+
+## 5. Project structure
+
+```
+KomsoLook2026/
+├── package.json            ← "npm run dev" starts both apps
+├── server/                 ← BACKEND (Express + SQLite)
+│   └── src/
+│       ├── index.js        ← creates the Express app, middleware, starts the server
+│       ├── db.js           ← SQLite connection + CREATE TABLE statements
+│       ├── repository.js   ← ALL SQL queries + business rules (escalation, petition goal)
+│       ├── validation.js   ← server-side validation of incoming data
+│       ├── constants.js    ← categories, support threshold
+│       ├── authorities.js  ← real local companies (the only list)
+│       ├── mailer.js       ← urgent e-mail to the authority
+│       ├── auth.js         ← official login (token)
+│       ├── seed.js         ← demo data
+│       └── routes/
+│           ├── issues.js   ← /api/issues endpoints
+│           ├── petitions.js← /api/petitions endpoints
+│           └── auth.js     ← /api/auth (official login)
+└── client/                 ← FRONTEND (React + TypeScript)
+    └── src/
+        ├── main.tsx        ← renders <RouterProvider>
+        ├── router.tsx      ← every route with its loader / action
+        ├── types.ts        ← TypeScript interfaces (Issue, Petition, …)
+        ├── data/
+        │   ├── api.ts      ← the ONLY place that calls fetch()
+        │   ├── neighbor.ts ← anonymous neighbour id in localStorage
+        │   ├── session.ts  ← citizen / official role in localStorage
+        │   ├── locations.ts← BiH cities by region
+        │   └── constants.ts← categories, colours, labels
+        ├── i18n/           ← translations (en + bs), SettingsContext (language + theme), useSettings hook
+        ├── hooks/          ← useCountUp, useDocumentTitle, useFormat
+        ├── utils/          ← priority score, dates, image resize
+        ├── components/     ← Navbar, IssueCard, SupportButton, PetitionCard, …
+        ├── pages/          ← Home, Issues, IssueDetail, ReportIssue, PriorityBoard, Petitions, …
+        └── styles/index.css
+```
+
+### How a request flows (good to explain in the presentation)
+
+1. User opens `/issues/issue-1` → React Router runs that route's **`loader`**.
+2. The loader calls `getIssue()` in `data/api.ts` → `fetch('/api/issues/issue-1')`.
+3. Express route `GET /api/issues/:id` → `findIssueById()` in `repository.js` → SQL `SELECT`.
+4. JSON goes back, the page reads it with `useLoaderData()` and renders.
+5. Pressing **Me too** submits a `useFetcher` form → route **`action`** → `POST /api/issues/:id/support`
+   → SQL `INSERT` (or `DELETE`) inside a **transaction**, and if supports ≥ 15 → `UPDATE issues SET status = 'sent'`.
+   React Router then re-runs the loaders, so the page updates automatically.
+
+---
+
+## 6. REST API
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/issues` | All issues |
+| GET | `/api/issues/:id` | One issue (with supporters, comments, history) |
+| POST | `/api/issues` | Report a new issue |
+| POST | `/api/issues/:id/support` | Toggle "Me too" |
+| POST | `/api/issues/:id/comments` | Add a comment |
+| PATCH | `/api/issues/:id/status` | Change status (**officials only**, needs the token) |
+| POST | `/api/auth/official` | Official login: `{ password }` → `{ token }` |
+| GET | `/api/auth/check` | Is the official's token still valid? |
+| POST | `/api/auth/logout` | Official logout |
+| GET | `/api/petitions` | All petitions |
+| GET | `/api/petitions/:id` | One petition |
+| POST | `/api/petitions` | Start a petition |
+| POST | `/api/petitions/:id/sign` | Sign a petition |
+| GET | `/api/stats` | Numbers for the home page |
+| POST | `/api/reset` | Reset demo data |
+
+Errors: `400` with `{ errors: { field: message } }` for invalid data, `404` when something does not exist.
+
+## 7. Database (ER model)
+
+```
+issues (id PK, title, description, category, severity, neighborhood, address, photo, author, status, created_at)
+  ├── supports       (issue_id FK, neighbor_id, created_at)        PK = (issue_id, neighbor_id)
+  ├── comments       (id PK, issue_id FK, author, text, created_at)
+  └── status_history (id PK AUTOINCREMENT, issue_id FK, status, note, date)
+
+petitions (id PK, title, description, goal, author, issue_id FK NULL, status, created_at)
+  └── signatures     (petition_id FK, neighbor_id, name, date)      PK = (petition_id, neighbor_id)
+```
+
+- **1:N** relationships: an issue has many supports, comments and history rows; a petition has many signatures.
+- **Composite primary keys** guarantee that one neighbour can support an issue / sign a petition only **once**.
+- `CHECK` constraints keep `severity` and `status` valid; `ON DELETE CASCADE` removes child rows.
+
+## 8. Possible future improvements
+
+Real user accounts for every citizen, a map with exact locations, image storage on a file
+server instead of the database.

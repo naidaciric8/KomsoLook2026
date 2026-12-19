@@ -1,17 +1,9 @@
 import { Link, useLoaderData } from 'react-router';
 import EmptyState from '../components/EmptyState';
 import PetitionCard from '../components/PetitionCard';
-import { getPetitions } from '../data/api';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useSettings } from '../i18n/useSettings';
-
-export async function loader() {
-  const petitions = await getPetitions();
-  return {
-    active: petitions.filter((p) => p.status === 'active'),
-    delivered: petitions.filter((p) => p.status === 'delivered'),
-  };
-}
+import type { loader } from '../loaders/petitions';
 
 export default function Petitions() {
   const { active, delivered } = useLoaderData<typeof loader>();

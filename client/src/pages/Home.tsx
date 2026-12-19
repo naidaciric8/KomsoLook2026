@@ -3,21 +3,11 @@ import { Link, useLoaderData } from 'react-router';
 import HeroMap from '../components/HeroMap';
 import IssueCard from '../components/IssueCard';
 import PetitionCard from '../components/PetitionCard';
-import { getPetitions, getRankedIssues, getStats } from '../data/api';
 import { CATEGORIES, CATEGORY_KEYS } from '../data/constants';
 import { useCountUp } from '../hooks/useCountUp';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useSettings } from '../i18n/useSettings';
-
-export async function loader() {
-  // run the three requests in parallel
-  const [stats, ranked, petitions] = await Promise.all([getStats(), getRankedIssues(), getPetitions()]);
-  return {
-    stats,
-    urgent: ranked.slice(0, 3),
-    activePetitions: petitions.filter((p) => p.status === 'active').slice(0, 2),
-  };
-}
+import type { loader } from '../loaders/home';
 
 function Stat({ value, label }: { value: number; label: string }) {
   const animated = useCountUp(value);

@@ -1,54 +1,13 @@
 import { useState, type ChangeEvent } from 'react';
-import { Form, redirect, useActionData, useNavigation, type ActionFunctionArgs } from 'react-router';
-import { createIssue, ValidationError } from '../data/api';
+import { Form, useActionData, useNavigation } from 'react-router';
 import { CATEGORIES, CATEGORY_KEYS, SEVERITY_KEYS } from '../data/constants';
 import { CITIES_BY_REGION } from '../data/locations';
-import { getNeighbor, saveNeighbor } from '../data/neighbor';
+import { getNeighbor } from '../data/neighbor';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import type { ErrorKey } from '../i18n/translations';
 import { useSettings } from '../i18n/useSettings';
-import type { Category, Severity } from '../types';
+import type { Category } from '../types';
 import { resizeImage } from '../utils/image';
-
-type Field = 'title' | 'description' | 'category' | 'neighborhood' | 'address' | 'author' | 'form';
-/** The action returns error KEYS (not texts) so the page can show them in the selected language. */
-type FieldErrors = Partial<Record<Field, ErrorKey>>;
-
-export async function action({ request }: ActionFunctionArgs) {
-  const formData = await request.formData();
-  const get = (name: string) => String(formData.get(name) ?? '').trim();
-
-  const values = {
-    title: get('title'),
-    description: get('description'),
-    category: get('category') as Category,
-    severity: (get('severity') || 'medium') as Severity,
-    neighborhood: get('neighborhood'),
-    address: get('address'),
-    author: get('author'),
-    photo: get('photo') || undefined,
-  };
-
-  // validate in the browser first (the server validates again)
-  const errors: FieldErrors = {};
-  if (values.title.length < 8) errors.title = 'titleShort';
-  if (values.description.length < 20) errors.description = 'descShort';
-  if (!CATEGORY_KEYS.includes(values.category)) errors.category = 'category';
-  if (!values.neighborhood) errors.neighborhood = 'neighborhood';
-  if (values.address.length < 3) errors.address = 'address';
-
-  if (Object.keys(errors).length > 0) return { errors };
-
-  // remember the city (and the name, if one was given – an empty name means an anonymous report)
-  saveNeighbor(values.author ? { name: values.author, neighborhood: values.neighborhood } : { neighborhood: values.neighborhood });
-  try {
-    const issue = await createIssue(values);
-    return redirect(`/issues/${issue.id}?new=1`);
-  } catch (error) {
-    if (error instanceof ValidationError) return { errors: { form: 'server' } as FieldErrors };
-    throw error;
-  }
-}
+import type { action, Field, FieldErrors } from '../loaders/report';
 
 export default function ReportIssue() {
   const actionData = useActionData<typeof action>();

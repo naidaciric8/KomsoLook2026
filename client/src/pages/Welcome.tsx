@@ -1,27 +1,8 @@
-import { Form, Link, redirect, useActionData, useNavigation, type ActionFunctionArgs } from 'react-router';
+import { Form, Link, useActionData, useNavigation } from 'react-router';
 import Logo from '../components/Logo';
-import { loginOfficial, UnauthorizedError } from '../data/api';
-import { enterAsCitizen, enterAsOfficial } from '../data/session';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useSettings } from '../i18n/useSettings';
-
-/** Both buttons post to this action. `role` tells which one was pressed. */
-export async function action({ request }: ActionFunctionArgs) {
-  const formData = await request.formData();
-
-  if (formData.get('role') === 'citizen') {
-    enterAsCitizen();
-    return redirect('/');
-  }
-
-  try {
-    const { token } = await loginOfficial(String(formData.get('password') ?? ''));
-    enterAsOfficial(token);
-    return redirect('/official');
-  } catch (error) {
-    return { error: error instanceof UnauthorizedError ? 'wrongPassword' : 'serverDown' } as const;
-  }
-}
+import type { action } from '../loaders/welcome';
 
 export default function Welcome() {
   const result = useActionData<typeof action>();

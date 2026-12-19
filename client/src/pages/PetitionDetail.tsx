@@ -1,34 +1,10 @@
-import { Link, useFetcher, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
+import { Link, useFetcher, useLoaderData } from 'react-router';
 import ProgressBar from '../components/ProgressBar';
-import { getIssue, getPetition, signPetition } from '../data/api';
-import { getNeighbor, saveNeighbor } from '../data/neighbor';
+import { getNeighbor } from '../data/neighbor';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useFormat } from '../hooks/useFormat';
-import type { ErrorKey } from '../i18n/translations';
 import { useSettings } from '../i18n/useSettings';
-
-export async function loader({ params }: LoaderFunctionArgs) {
-  const petition = await getPetition(params.petitionId ?? '');
-
-  return {
-    petition,
-    issue: petition.issueId ? await getIssue(petition.issueId) : undefined,
-    hasSigned: petition.signatures.some((s) => s.neighborId === getNeighbor().id),
-  };
-}
-
-export async function action({ request, params }: ActionFunctionArgs) {
-  const formData = await request.formData();
-  const name = String(formData.get('name') ?? '').trim();
-  const agree = formData.get('agree') === 'on';
-
-  if (name.length < 2) return { error: 'name' as ErrorKey };
-  if (!agree) return { error: 'agree' as ErrorKey };
-
-  saveNeighbor({ name });
-  await signPetition(params.petitionId ?? '', name);
-  return { ok: true };
-}
+import type { loader, action } from '../loaders/petitionDetail';
 
 export default function PetitionDetail() {
   const { petition, issue, hasSigned } = useLoaderData<typeof loader>();

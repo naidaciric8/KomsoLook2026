@@ -3,26 +3,12 @@ import CategoryTag from '../components/CategoryTag';
 import EmptyState from '../components/EmptyState';
 import PriorityBadge from '../components/PriorityBadge';
 import StatusPill from '../components/StatusPill';
-import { getRankedIssues } from '../data/api';
-import { CITIES, getAuthority } from '../data/locations';
+import { getAuthority } from '../data/locations';
 import { getRole } from '../data/session';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useSettings } from '../i18n/useSettings';
 import type { Issue } from '../types';
-
-export async function loader() {
-  const ranked = await getRankedIssues();
-
-  // issues per city, for the small bar chart (only cities that have at least one report)
-  const byNeighborhood = CITIES.map(({ name }) => ({
-    name,
-    count: ranked.filter(({ issue }) => issue.neighborhood === name).length,
-  }))
-    .filter((city) => city.count > 0)
-    .sort((a, b) => b.count - a.count);
-
-  return { ranked, byNeighborhood };
-}
+import type { loader } from '../loaders/priority';
 
 export default function PriorityBoard() {
   const { ranked, byNeighborhood } = useLoaderData<typeof loader>();

@@ -5,7 +5,7 @@ import { saveNeighbor } from '../data/neighbor';
 import type { ErrorKey } from '../i18n/translations';
 import type { Category, Severity } from '../types';
 
-export type Field = 'title' | 'description' | 'category' | 'neighborhood' | 'address' | 'author' | 'form';
+export type Field = 'title' | 'description' | 'category' | 'neighborhood' | 'address' | 'location' | 'author' | 'form';
 
 /** The action returns error KEYS (not texts) so the page can show them in the selected language. */
 export type FieldErrors = Partial<Record<Field, ErrorKey>>;
@@ -23,6 +23,9 @@ export async function action({ request }: ActionFunctionArgs) {
     address: get('address'),
     author: get('author'),
     photo: get('photo') || undefined,
+    // the spot clicked on the map (hidden fields filled by <LocationPicker>)
+    lat: Number(get('lat')),
+    lng: Number(get('lng')),
   };
 
   // validate in the browser first (the server validates again)
@@ -32,6 +35,7 @@ export async function action({ request }: ActionFunctionArgs) {
   if (!CATEGORY_KEYS.includes(values.category)) errors.category = 'category';
   if (!values.neighborhood) errors.neighborhood = 'neighborhood';
   if (values.address.length < 3) errors.address = 'address';
+  if (!get('lat') || !get('lng')) errors.location = 'location';
 
   if (Object.keys(errors).length > 0) return { errors };
 
@@ -41,7 +45,9 @@ export async function action({ request }: ActionFunctionArgs) {
     const issue = await createIssue(values);
     return redirect(`/issues/${issue.id}?new=1`);
   } catch (error) {
-    if (error instanceof ValidationError) return { errors: { form: 'server' } as FieldErrors };
+    if (error instanceof ValidationError) {
+      return { errors: (error.errors.location ? { location: 'location' } : { form: 'server' }) as FieldErrors };
+    }
     throw error;
   }
 }

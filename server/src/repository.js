@@ -33,6 +33,8 @@ function buildIssue(row) {
     severity: row.severity,
     neighborhood: row.neighborhood,
     address: row.address,
+    lat: row.lat ?? null,
+    lng: row.lng ?? null,
     localAuthority: getLocalAuthority(row.neighborhood, row.category),
     photo: row.photo ?? undefined,
     author: row.author,
@@ -68,8 +70,8 @@ export function insertIssue(input, neighborId) {
 
   transaction(() => {
     db.prepare(
-      `INSERT INTO issues (id, title, description, category, severity, neighborhood, address, photo, author, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`,
+      `INSERT INTO issues (id, title, description, category, severity, neighborhood, address, lat, lng, photo, author, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`,
     ).run(
       id,
       input.title,
@@ -78,6 +80,8 @@ export function insertIssue(input, neighborId) {
       input.severity,
       input.neighborhood,
       input.address,
+      input.lat,
+      input.lng,
       input.photo ?? null,
       input.author,
       createdAt,

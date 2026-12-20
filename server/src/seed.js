@@ -26,6 +26,7 @@ function fakeSignatures(count, daysBack) {
 
 // The cities, streets and companies are real places in Bosnia and Herzegovina.
 // The reports themselves are made-up examples.
+// lat / lng = the spot on the map, copied once from openstreetmap.org (right click → "Show address").
 const seedIssues = [
   {
     id: 'issue-1',
@@ -36,6 +37,8 @@ const seedIssues = [
     severity: 'critical',
     neighborhood: 'Sarajevo',
     address: 'Zmaja od Bosne 12, Novo Sarajevo',
+    lat: 43.8556,
+    lng: 18.3985,
     author: 'Amra H.',
     createdAt: daysAgo(9),
     status: 'sent',
@@ -58,6 +61,8 @@ const seedIssues = [
     severity: 'high',
     neighborhood: 'Banja Luka',
     address: 'Jovana Dučića, Borik',
+    lat: 44.779,
+    lng: 17.2075,
     author: 'Marko S.',
     createdAt: daysAgo(14),
     status: 'in_progress',
@@ -80,6 +85,8 @@ const seedIssues = [
     severity: 'medium',
     neighborhood: 'Zenica',
     address: 'Masarykova, parking behind the city market',
+    lat: 44.2028,
+    lng: 17.9065,
     author: 'Ema D.',
     createdAt: daysAgo(3),
     status: 'open',
@@ -96,6 +103,8 @@ const seedIssues = [
     severity: 'critical',
     neighborhood: 'Tuzla',
     address: 'Armije BiH, bus stop Slatina',
+    lat: 44.5398,
+    lng: 18.6505,
     author: 'Dino P.',
     createdAt: daysAgo(2),
     status: 'open',
@@ -114,6 +123,8 @@ const seedIssues = [
     severity: 'high',
     neighborhood: 'Bijeljina',
     address: 'City park, near Trg kralja Petra I Karađorđevića',
+    lat: 44.7566,
+    lng: 19.216,
     author: 'Milica R.',
     createdAt: daysAgo(20),
     status: 'open',
@@ -130,6 +141,8 @@ const seedIssues = [
     severity: 'high',
     neighborhood: 'Mostar',
     address: 'Maršala Tita, near the elementary school',
+    lat: 43.346,
+    lng: 17.8105,
     author: 'Haris T.',
     createdAt: daysAgo(6),
     status: 'open',
@@ -145,6 +158,8 @@ const seedIssues = [
     severity: 'medium',
     neighborhood: 'Sarajevo',
     address: 'Miljacka walkway near Šeher-Ćehaja bridge, Stari Grad',
+    lat: 43.8586,
+    lng: 18.4339,
     author: 'Adnan R.',
     createdAt: daysAgo(30),
     status: 'resolved',
@@ -167,6 +182,8 @@ const seedIssues = [
     severity: 'medium',
     neighborhood: 'Bihać',
     address: 'Bosanska street, crossing in the old town',
+    lat: 44.814,
+    lng: 15.8695,
     author: 'Lejla S.',
     createdAt: daysAgo(1),
     status: 'open',
@@ -220,8 +237,8 @@ export function seedDatabase() {
     db.exec('DELETE FROM signatures; DELETE FROM petitions; DELETE FROM comments; DELETE FROM supports; DELETE FROM status_history; DELETE FROM issues;');
 
     const insertIssue = db.prepare(
-      `INSERT INTO issues (id, title, description, category, severity, neighborhood, address, photo, author, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
+      `INSERT INTO issues (id, title, description, category, severity, neighborhood, address, lat, lng, photo, author, status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
     );
     const insertSupport = db.prepare('INSERT INTO supports (issue_id, neighbor_id, created_at) VALUES (?, ?, ?)');
     const insertComment = db.prepare('INSERT INTO comments (id, issue_id, author, text, created_at) VALUES (?, ?, ?, ?, ?)');
@@ -230,7 +247,7 @@ export function seedDatabase() {
     for (const issue of seedIssues) {
       insertIssue.run(
         issue.id, issue.title, issue.description, issue.category, issue.severity,
-        issue.neighborhood, issue.address, issue.author, issue.status, issue.createdAt,
+        issue.neighborhood, issue.address, issue.lat, issue.lng, issue.author, issue.status, issue.createdAt,
       );
       issue.supporters.forEach((neighborId) => insertSupport.run(issue.id, neighborId, issue.createdAt));
       issue.comments.forEach((c) => insertComment.run(c.id, issue.id, c.author, c.text, c.createdAt));
@@ -254,6 +271,13 @@ export function seedDatabase() {
 export function seedIfEmpty() {
   const { total } = db.prepare('SELECT COUNT(*) AS total FROM issues').get();
   if (total === 0) seedDatabase();
+  addMissingDemoLocations();
+}
+
+/** Demo reports saved before the map existed get their spot on the map (nothing else is changed). */
+function addMissingDemoLocations() {
+  const update = db.prepare('UPDATE issues SET lat = ?, lng = ? WHERE id = ? AND lat IS NULL');
+  seedIssues.forEach((issue) => update.run(issue.lat, issue.lng, issue.id));
 }
 
 // Allows running this file directly: `node src/seed.js`

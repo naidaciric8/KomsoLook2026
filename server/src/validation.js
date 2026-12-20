@@ -15,6 +15,8 @@ export function validateIssue(body) {
     address: text(body.address),
     author: text(body.author) || 'Anonymous', // citizens may report without a name
     photo: text(body.photo) || undefined,
+    lat: Number(body.lat),
+    lng: Number(body.lng),
   };
 
   const errors = {};
@@ -24,6 +26,10 @@ export function validateIssue(body) {
   if (!SEVERITIES.includes(values.severity)) errors.severity = 'Choose how serious it is.';
   if (!values.neighborhood) errors.neighborhood = 'Choose your city or municipality.';
   if (values.address.length < 3) errors.address = 'Where exactly is it?';
+  // the point picked on the map must be inside Bosnia and Herzegovina (roughly)
+  if (!(values.lat >= 42.5 && values.lat <= 45.3 && values.lng >= 15.7 && values.lng <= 19.7)) {
+    errors.location = 'Mark the place on the map.';
+  }
   if (values.photo && !values.photo.startsWith('data:image/')) errors.photo = 'Invalid photo.';
 
   return { values, errors };

@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from 'react';
 import { Form, useActionData, useNavigation } from 'react-router';
+import LocationPicker from '../components/LocationPicker';
 import { CATEGORIES, CATEGORY_KEYS, SEVERITY_KEYS } from '../data/constants';
 import { CITIES_BY_REGION } from '../data/locations';
 import { getNeighbor } from '../data/neighbor';
@@ -20,6 +21,8 @@ export default function ReportIssue() {
   const [description, setDescription] = useState('');
   const [photo, setPhoto] = useState('');
   const [photoError, setPhotoError] = useState('');
+  const [city, setCity] = useState(neighbor.neighborhood ?? '');
+  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
 
   const errors: FieldErrors = actionData?.errors ?? {};
   const isSubmitting = navigation.state === 'submitting';
@@ -115,7 +118,12 @@ export default function ReportIssue() {
             <div className="field-row">
               <label className="field">
                 {t.report.neighborhood}
-                <select name="neighborhood" className="input" defaultValue={neighbor.neighborhood}>
+                <select
+                  name="neighborhood"
+                  className="input"
+                  value={city}
+                  onChange={(event) => setCity(event.target.value)}
+                >
                   <option value="">{t.report.choose}</option>
                   {CITIES_BY_REGION.map(({ region, cities }) => (
                     <optgroup key={region} label={region}>
@@ -135,6 +143,8 @@ export default function ReportIssue() {
                 {errorFor('address')}
               </label>
             </div>
+            <LocationPicker city={city} value={location} onChange={setLocation} />
+            {errorFor('location')}
           </fieldset>
 
           <fieldset className="form-step">

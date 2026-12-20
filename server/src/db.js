@@ -22,6 +22,8 @@ db.exec(`
     severity     TEXT NOT NULL CHECK (severity IN ('low', 'medium', 'high', 'critical')),
     neighborhood TEXT NOT NULL,
     address      TEXT NOT NULL,
+    lat          REAL,            -- map location (latitude), chosen on the map when reporting
+    lng          REAL,            -- map location (longitude)
     photo        TEXT,
     author       TEXT NOT NULL,
     status       TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'sent', 'in_progress', 'resolved')),
@@ -71,6 +73,11 @@ db.exec(`
     PRIMARY KEY (petition_id, neighbor_id)
   );
 `);
+
+// Databases created before the map existed do not have the lat/lng columns yet – add them once.
+const issueColumns = db.prepare('PRAGMA table_info(issues)').all().map((column) => column.name);
+if (!issueColumns.includes('lat')) db.exec('ALTER TABLE issues ADD COLUMN lat REAL');
+if (!issueColumns.includes('lng')) db.exec('ALTER TABLE issues ADD COLUMN lng REAL');
 
 export function createId(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;

@@ -1,30 +1,30 @@
-## Šta je urađeno
+## What was done
 
-<!-- Kratko: koja funkcija ili popravka, i zašto. -->
+<!-- Short: which feature or fix, and why. -->
 
 Closes #
 
-## Tip promjene
+## Type of change
 
-- [ ] feat – nova funkcija
-- [ ] fix – popravka buga
+- [ ] feat – new feature
+- [ ] fix – bug fix
 - [ ] refactor / perf
 - [ ] docs / test / chore
 
-## Kako testirati
+## How to test
 
-1. `npm install` i `npm run dev`
+1. `npm run setup` and `npm run dev`
 2. 
 
 ## Checklist
 
-- [ ] `git pull origin main` urađen prije PR-a, konflikti riješeni
-- [ ] Aplikacija se pokreće bez grešaka (client + server)
-- [ ] Tekstovi dodani u `translations.ts` na bs i en
-- [ ] Nema `.env`, `server/certs/` ni lozinki u commitovima
-- [ ] Commit poruke prate format iz plana (`feat(...)`, `fix(...)`, ...)
+- [ ] Ran `git pull origin main` before opening the PR, conflicts resolved
+- [ ] The app starts without errors (client + server)
+- [ ] New texts added to `translations.ts` in both bs and en
+- [ ] No `.env`, `server/certs/` or passwords in the commits
+- [ ] Commit messages follow the plan's format (`feat(...)`, `fix(...)`, ...)
 
-## Screenshot (ako se mijenja UI)
+## Screenshot (if the UI changes)
 
 ## Reviewer
 

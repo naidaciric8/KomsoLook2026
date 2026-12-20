@@ -22,7 +22,7 @@ function Stat({ value, label }: { value: number; label: string }) {
 const STEP_ICONS = ['📸', '✋', '🖊️', '📬'];
 
 export default function Home() {
-  const { stats, urgent, activePetitions } = useLoaderData<typeof loader>();
+  const { stats, issues, urgent, activePetitions } = useLoaderData<typeof loader>();
   const { t } = useSettings();
   useDocumentTitle(t.home.title);
 
@@ -66,7 +66,7 @@ export default function Home() {
             </div>
           </div>
 
-          <HeroMap />
+          <HeroMap issues={issues} />
         </div>
       </section>
 

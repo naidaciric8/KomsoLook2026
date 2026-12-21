@@ -62,6 +62,8 @@ export interface NewIssueInput {
   address: string;
   author: string;
   photo?: string;
+  lat: number;
+  lng: number;
 }
 
 export const createIssue = (input: NewIssueInput) =>

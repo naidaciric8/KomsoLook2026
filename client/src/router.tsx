@@ -7,6 +7,7 @@ import ErrorPage from './pages/ErrorPage';
 import Home from './pages/Home';
 import IssueDetail from './pages/IssueDetail';
 import Issues from './pages/Issues';
+import MapPage from './pages/MapPage';
 import NewPetition from './pages/NewPetition';
 import OfficialDashboard from './pages/OfficialDashboard';
 import PetitionDetail from './pages/PetitionDetail';
@@ -17,6 +18,7 @@ import Welcome from './pages/Welcome';
 import { loader as homeLoader } from './loaders/home';
 import { action as commentAction, loader as issueLoader, supportAction } from './loaders/issueDetail';
 import { loader as issuesLoader } from './loaders/issues';
+import { loader as mapLoader } from './loaders/map';
 import { action as newPetitionAction, loader as newPetitionLoader } from './loaders/newPetition';
 import { loader as officialLoader, statusAction } from './loaders/official';
 import { action as signAction, loader as petitionLoader } from './loaders/petitionDetail';
@@ -44,6 +46,7 @@ export const router = createBrowserRouter([
       { path: 'issues/:issueId/support', action: supportAction },
       { path: 'report', element: <ReportIssue />, action: reportAction },
       { path: 'priority', element: <PriorityBoard />, loader: priorityLoader },
+      { path: 'mapa', element: <MapPage />, loader: mapLoader },
       { path: 'petitions', element: <Petitions />, loader: petitionsLoader },
       { path: 'petitions/new', element: <NewPetition />, loader: newPetitionLoader, action: newPetitionAction },
       { path: 'petitions/:petitionId', element: <PetitionDetail />, loader: petitionLoader, action: signAction },

@@ -43,6 +43,8 @@ export interface Issue {
   severity: Severity;
   neighborhood: string;
   address: string;
+  lat: number | null; // spot on the map (null for old reports without one)
+  lng: number | null;
   localAuthority: string | null; // real local company from the server, if known
   photo?: string; // base64 data URL (optional)
   author: string;

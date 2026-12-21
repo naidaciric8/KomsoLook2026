@@ -14,6 +14,7 @@ export default function Navbar() {
   const links = [
     { to: '/issues', label: t.nav.issues },
     { to: '/priority', label: t.nav.priority },
+    { to: '/mapa', label: t.nav.map },
     { to: '/petitions', label: t.nav.petitions },
     { to: '/about', label: t.nav.about },
     // only officials see their own page in the menu

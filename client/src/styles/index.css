@@ -2693,6 +2693,11 @@ h1 {
   height: min(70vh, 640px);
 }
 
+.detail__map {
+  height: 300px;
+  margin: 1.5rem 0;
+}
+
 .map-toolbar {
   display: flex;
   flex-wrap: wrap;

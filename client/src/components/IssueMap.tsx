@@ -1,18 +1,10 @@
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
 import { Link } from 'react-router';
-import { CATEGORIES, SEVERITY_WEIGHTS } from '../data/constants';
+import { CATEGORIES, SEVERITY_WEIGHTS, STATUS_COLORS } from '../data/constants';
 import { BIH_CENTER } from '../data/locations';
 import { useSettings } from '../i18n/useSettings';
 import type { Issue, IssueStatus } from '../types';
 import StatusPill from './StatusPill';
-
-/** Colour of a dot on the map for each status (red = needs help, green = fixed). */
-export const STATUS_COLORS: Record<IssueStatus, string> = {
-  open: '#d8261d',
-  sent: '#2f6fdf',
-  in_progress: '#f2a900',
-  resolved: '#2f9e6a',
-};
 
 interface Props {
   issues: Issue[];

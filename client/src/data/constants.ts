@@ -25,5 +25,13 @@ export const SEVERITY_KEYS = Object.keys(SEVERITY_WEIGHTS) as Severity[];
 
 export const STATUS_KEYS: IssueStatus[] = ['open', 'sent', 'in_progress', 'resolved'];
 
+/** Colour of a dot on the map for each status (red = needs help, green = fixed). */
+export const STATUS_COLORS: Record<IssueStatus, string> = {
+  open: '#d8261d',
+  sent: '#2f6fdf',
+  in_progress: '#f2a900',
+  resolved: '#2f9e6a',
+};
+
 /** Number of neighbour supports needed before a report is sent to the authorities. */
 export const SUPPORT_THRESHOLD = 15;

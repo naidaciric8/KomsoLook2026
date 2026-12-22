@@ -25,6 +25,8 @@ which problem affects the most people.
 | 🖊️ **Petitions** | Start a petition (optionally linked to an issue), collect signatures, delivered at the goal |
 | 💬 **Comments & timeline** | Neighbours add updates, every status change is shown on a timeline |
 | 🏛️ **Authority view** | Demo switch on the priority board – a municipality worker can mark issues *in progress / resolved* |
+| 🗺️ **Map** | Every report is a dot on a live map; the exact spot is picked on the map when reporting |
+| 🔁 **Similar reports** | The form warns if an unresolved report of the same category exists within 300 m |
 | 🔍 **Search & filters** | Filter by category, city (all of Bosnia and Herzegovina), status; sort by priority, newest, most supported |
 | 📱 **Responsive** | Works on phones, tablets and desktops |
 | 🌍 **Bosnian / English** | Language switch in the header, remembered in `localStorage` |
@@ -51,6 +53,7 @@ Critical ≥ 100 · High ≥ 70 · Medium ≥ 40 · Low < 40     (resolved issue
 | Styling | Plain **CSS** with CSS variables, Flexbox, Grid, media queries |
 | Backend | **Node.js + Express** REST API |
 | Database | **SQLite** (built into Node.js – `node:sqlite`), plain SQL queries |
+| Map | **Leaflet** (`react-leaflet`) + free **OpenStreetMap** tiles, no API key needed |
 | E-mail | **Nodemailer** + Gmail (optional, settings in `server/.env`) |
 
 ---
@@ -101,6 +104,17 @@ The first screen asks **"Who are you?"**:
   (`PATCH /api/issues/:id/status` uses the `requireOfficial` middleware).
 - Officials see everything a citizen sees **plus** the **Official view** (`/official`): all reports in a table,
   the most urgent first, with filters and a status select.
+
+## 4d. The map
+
+- **`/map`** shows every report as a dot. The colour shows its status and the page refreshes every 10 seconds.
+  The home page has a small preview and each report page shows its own spot.
+- **Picking the spot:** in the report form the neighbour clicks on the map or presses *Use my location*
+  (`components/LocationPicker.tsx`). The coordinates travel in hidden form fields.
+- **Validation:** the server accepts only spots inside Bosnia and Herzegovina (`server/src/validation.js`).
+- **Similar reports:** `client/src/utils/similar.ts` looks for unresolved reports of the same category within 300 m
+  and the form suggests supporting them instead of creating a duplicate.
+- **Older reports** without a spot have `lat` and `lng` set to `NULL`. They work normally, only without a map.
 
 ## 5. Project structure
 
@@ -178,7 +192,7 @@ Errors: `400` with `{ errors: { field: message } }` for invalid data, `404` when
 ## 7. Database (ER model)
 
 ```
-issues (id PK, title, description, category, severity, neighborhood, address, photo, author, status, created_at)
+issues (id PK, title, description, category, severity, neighborhood, address, lat, lng, photo, author, status, created_at)
   ├── supports       (issue_id FK, neighbor_id, created_at)        PK = (issue_id, neighbor_id)
   ├── comments       (id PK, issue_id FK, author, text, created_at)
   └── status_history (id PK AUTOINCREMENT, issue_id FK, status, note, date)
@@ -190,8 +204,9 @@ petitions (id PK, title, description, goal, author, issue_id FK NULL, status, cr
 - **1:N** relationships: an issue has many supports, comments and history rows; a petition has many signatures.
 - **Composite primary keys** guarantee that one neighbour can support an issue / sign a petition only **once**.
 - `CHECK` constraints keep `severity` and `status` valid; `ON DELETE CASCADE` removes child rows.
+- `lat` and `lng` are `REAL` and may be `NULL`. `db.js` adds them automatically to databases created before the map.
 
 ## 8. Possible future improvements
 
-Real user accounts for every citizen, a map with exact locations, image storage on a file
+Real user accounts for every citizen, image storage on a file
 server instead of the database.

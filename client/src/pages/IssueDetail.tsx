@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useFetcher, useLoaderData, useSearchParams } from 'react-router';
 import CategoryTag from '../components/CategoryTag';
+import IssueMap from '../components/IssueMap';
 import PetitionCard from '../components/PetitionCard';
 import PriorityBadge from '../components/PriorityBadge';
 import ProgressBar from '../components/ProgressBar';
@@ -76,6 +77,13 @@ export default function IssueDetail() {
                 <dd>{formatDate(issue.createdAt)}</dd>
               </div>
             </dl>
+          
+            {/* small map with this one report – older reports without a location skip it */}
+            {issue.lat !== null && issue.lng !== null && (
+              <div className="map-frame detail__map">
+                <IssueMap issues={[issue]} center={[issue.lat, issue.lng]} zoom={15} />
+              </div>
+            )}
 
             <Comments />
           </div>

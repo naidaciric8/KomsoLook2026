@@ -2837,6 +2837,30 @@ h1 {
   font-size: 0.92rem;
 }
 
+/* report form: warning that a similar report already exists nearby */
+.similar-issues {
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--paper-dark);
+}
+
+.similar-issues p {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--ink-soft);
+}
+
+.similar-issues ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.similar-issues a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 @media (max-width: 640px) {
   .issue-map--picker {
     height: 260px;

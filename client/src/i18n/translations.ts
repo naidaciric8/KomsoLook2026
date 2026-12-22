@@ -179,6 +179,8 @@ const en = {
     anonymous: 'Anonymous',
     submit: 'Submit report',
     sending: 'Sending…',
+    similarTitle: 'This may already be reported',
+    similarHint: 'Open the report and support it instead of creating a new one:',
   },
   map: {
     title: 'Map of reports',
@@ -501,6 +503,8 @@ const bs: Translations = {
     anonymous: 'Anonimno',
     submit: 'Pošalji prijavu',
     sending: 'Šaljem…',
+    similarTitle: 'Možda je ovo već prijavljeno',
+    similarHint: 'Otvori prijavu i podrži je umjesto da praviš novu:',
   },
   map: {
     title: 'Mapa prijava',

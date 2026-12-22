@@ -1,5 +1,5 @@
 import { redirect, type ActionFunctionArgs } from 'react-router';
-import { createIssue, ValidationError } from '../data/api';
+import { createIssue, getIssues, ValidationError } from '../data/api';
 import { CATEGORY_KEYS } from '../data/constants';
 import { saveNeighbor } from '../data/neighbor';
 import type { ErrorKey } from '../i18n/translations';
@@ -9,6 +9,11 @@ export type Field = 'title' | 'description' | 'category' | 'neighborhood' | 'add
 
 /** The action returns error KEYS (not texts) so the page can show them in the selected language. */
 export type FieldErrors = Partial<Record<Field, ErrorKey>>;
+
+/** Existing reports, so the form can warn about similar ones. Without them the form still works. */
+export async function loader() {
+  return { issues: await getIssues().catch(() => []) };
+}
 
 export async function action({ request }: ActionFunctionArgs) {
   const formData = await request.formData();

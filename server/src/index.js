@@ -9,6 +9,7 @@ import authRouter from './routes/auth.js';
 import issuesRouter from './routes/issues.js';
 import petitionsRouter from './routes/petitions.js';
 import { seedDatabase, seedIfEmpty } from './seed.js';
+import { requireOfficial } from './auth.js';
 
 const PORT = process.env.PORT ?? 4000;
 const app = express();
@@ -33,8 +34,8 @@ app.get('/api/stats', (req, res) => {
 });
 
 // Puts the demo data back
-app.post('/api/reset', (req, res) => {
-  seedDatabase();
+app.post('/api/reset', requireOfficial, (req, res) => {
+   seedDatabase();
   res.json({ ok: true });
 });
 
@@ -51,3 +52,5 @@ app.use((error, req, res, _next) => {
 app.listen(PORT, () => {
   console.log(`✔ Komšolook API running on http://localhost:${PORT}`);
 });
+
+ 

@@ -322,6 +322,8 @@ const en = {
     notFound: 'This page took a wrong turn',
     generic: 'Something went wrong',
     unknown: 'Unknown error',
+    badRequest: 'Something in your request is not right. Please check it and try again.',
+    tooMany: 'You clicked too many times. Wait a minute and try again.',
     home: 'Back to home',
   },
 };
@@ -645,6 +647,8 @@ const bs: Translations = {
     notFound: 'Ova stranica je skrenula s puta',
     generic: 'Nešto nije u redu',
     unknown: 'Nepoznata greška',
+    badRequest: 'Nešto u zahtjevu nije ispravno. Provjeri i pokušaj ponovo.',
+    tooMany: 'Previše klikova. Sačekaj minutu pa pokušaj ponovo.',
     home: 'Nazad na početnu',
   },
 };

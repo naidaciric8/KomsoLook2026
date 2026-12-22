@@ -1,6 +1,7 @@
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
+import { MessageError } from '../data/api';
 import { useSettings } from '../i18n/useSettings';
 
 export default function ErrorPage() {
@@ -19,6 +20,7 @@ export default function ErrorPage() {
             <p className="muted">
               {notFound
                 ? null
+                :error instanceof MessageError ? t.error[error.key]
                 : isRouteErrorResponse(error)
                   ? error.data
                   : error instanceof Error

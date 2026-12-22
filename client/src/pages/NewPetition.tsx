@@ -13,7 +13,7 @@ export default function NewPetition() {
 
   function errorFor(field: Field) {
     const key = errors[field];
-    return key ? <span className="form-error">{t.errors[key]}</span> : null;
+    return key ? <span className="form-error" role="alert">{t.errors[key]}</span> : null;
   }
 
   return (

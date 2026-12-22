@@ -47,18 +47,16 @@ app.post('/api/reset', requireOfficial, (req, res) => {
 app.use((req, res) => {
   res.status(404).json({ message: `Route ${req.method} ${req.url} not found` });
 });
-
 // central error handler – any thrown error ends up here
+
 app.use((error, req, res, _next) => {
+  if (error.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'Invalid JSON.' });
+  }
   console.error(error);
   res.status(500).json({ message: 'Something went wrong on the server.' });
 });
-
+ 
 app.listen(PORT, () => {
-    if (error.type === 'entity.parse.failed') {
-    return res.status(400).json({ message: 'Invalid JSON.' });
-  }
   console.log(`✔ Komšolook API running on http://localhost:${PORT}`);
 });
-
- 

@@ -1,5 +1,12 @@
 import { Router } from 'express';
-import { findAllPetitions, findIssueById, findPetitionById, insertPetition, signPetition } from '../repository.js';
+import { signLimiter } from '../rateLimit.js';
+import {
+  findAllPetitions,
+  findIssueById,
+  findPetitionById,
+  insertPetition,
+  signPetition,
+} from '../repository.js';
 import { text, validatePetition } from '../validation.js';
 
 const router = Router();
@@ -28,7 +35,7 @@ router.post('/', (req, res) => {
 });
 
 // POST /api/petitions/:id/sign
-router.post('/:id/sign', (req, res) => {
+router.post('/:id/sign', signLimiter, (req, res) => {
   const name = text(req.body.name);
   const neighborId = text(req.body.neighborId);
   if (name.length < 2) return res.status(400).json({ message: 'Please enter your full name.' });

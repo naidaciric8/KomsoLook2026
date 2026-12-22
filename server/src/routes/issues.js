@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireOfficial } from '../auth.js';
 import { STATUSES } from '../constants.js';
+import { supportLimiter } from '../rateLimit.js';
 import {
   findAllIssues,
   findIssueById,
@@ -36,7 +37,7 @@ router.post('/', (req, res) => {
 });
 
 // POST /api/issues/:id/support – toggle "Me too"
-router.post('/:id/support', (req, res) => {
+router.post('/:id/support', supportLimiter, (req, res) => {
   const neighborId = text(req.body.neighborId);
   if (!neighborId) return res.status(400).json({ message: 'Missing neighbour id.' });
 
@@ -57,7 +58,7 @@ router.post('/:id/comments', (req, res) => {
   res.status(201).json(issue);
 });
 
-// PATCH /api/issues/:id/status – officials only (see auth.js)
+// PATCH /api/issues/:id/status – officials only
 router.patch('/:id/status', requireOfficial, (req, res) => {
   const status = text(req.body.status);
   if (!STATUSES.includes(status)) return res.status(400).json({ message: 'Invalid status.' });

@@ -2842,3 +2842,33 @@ h1 {
     height: 260px;
   }
 }
+
+/* phones up to 480px: the role chip, switches and menu button did not fit next to the logo
+   (at 375px the header was ~35px too wide and the menu button ended up off screen) */
+@media (max-width: 480px) {
+  .navbar__right {
+    min-width: 0;
+    gap: 0.25rem;
+  }
+
+  .toggles {
+    gap: 0.25rem;
+  }
+
+  /* only the icon stays on small screens, the tooltip still says what the button does */
+  .role-chip {
+    padding: 6px 8px;
+  }
+
+  .role-chip__name,
+  .role-chip__action {
+    display: none;
+  }
+}
+
+/* very narrow phones (320px): keep only the logo mark, the link still has its aria-label */
+@media (max-width: 359px) {
+  .logo > span {
+    display: none;
+  }
+}

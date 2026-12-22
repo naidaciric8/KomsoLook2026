@@ -12,11 +12,16 @@ interface Props {
   onChange: (point: Point) => void;
 }
 
-/** Listens for clicks on the map and reports the clicked spot. */
+/** Click picks the clicked spot. With the keyboard: arrows move the map, Enter picks its centre. */
 function ClickToPick({ onPick }: { onPick: (point: Point) => void }) {
-  useMapEvents({
+  const map = useMapEvents({
     click(event) {
       onPick({ lat: event.latlng.lat, lng: event.latlng.lng });
+    },
+    keypress(event) {
+      if (event.originalEvent.key !== 'Enter') return;
+      const center = map.getCenter();
+      onPick({ lat: center.lat, lng: center.lng });
     },
   });
   return null;
@@ -65,7 +70,7 @@ export default function LocationPicker({ city, value, onChange }: Props) {
   }
 
   return (
-    <div className="location-picker">
+    <div className="location-picker" role="group" aria-label={t.report.mapLabel}>
       <div className="location-picker__head">
         <span>
           <strong>{t.report.mapLabel}</strong>
@@ -93,8 +98,8 @@ export default function LocationPicker({ city, value, onChange }: Props) {
         )}
       </MapContainer>
 
-      {value && <span className="location-picker__ok">{t.report.locationPicked}</span>}
-      {locationError && <span className="form-error">{t.report.locationDenied}</span>}
+      {value && <span className="location-picker__ok" role="status">{t.report.locationPicked}</span>}
+      {locationError && <span className="form-error" role="alert">{t.report.locationDenied}</span>}
 
       {/* the numbers travel with the form, the neighbour never sees them */}
       <input type="hidden" name="lat" value={value?.lat ?? ''} />

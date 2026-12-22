@@ -78,7 +78,7 @@ export default function PetitionDetail() {
                   <label className="checkbox">
                     <input type="checkbox" name="agree" /> {t.petition.livesHere}
                   </label>
-                  {fetcher.data?.error && <p className="form-error">{t.errors[fetcher.data.error]}</p>}
+                  {fetcher.data?.error && <p className="form-error" role="alert">{t.errors[fetcher.data.error]}</p>}
                   <button type="submit" className="btn btn--primary btn--block" disabled={fetcher.state !== 'idle'}>
                     {fetcher.state !== 'idle' ? t.petition.signing : t.petition.sign}
                   </button>

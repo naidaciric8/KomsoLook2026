@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { Form, useActionData, useNavigation } from 'react-router';
+import { Form, Link, useActionData, useLoaderData, useNavigation } from 'react-router';
 import LocationPicker from '../components/LocationPicker';
 import { CATEGORIES, CATEGORY_KEYS, SEVERITY_KEYS } from '../data/constants';
 import { CITIES_BY_REGION } from '../data/locations';
@@ -8,12 +8,14 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useSettings } from '../i18n/useSettings';
 import type { Category } from '../types';
 import { resizeImage } from '../utils/image';
-import type { action, Field, FieldErrors } from '../loaders/report';
+import { findSimilarIssues } from '../utils/similar';
+import type { action, loader, Field, FieldErrors } from '../loaders/report';
 
 export default function ReportIssue() {
   const actionData = useActionData<typeof action>();
+  const { issues } = useLoaderData<typeof loader>();
   const navigation = useNavigation();
-  const neighbor = getNeighbor();
+  const neighbor = getNeighbor(); 
   const { t } = useSettings();
   useDocumentTitle(t.report.title);
 
@@ -40,6 +42,7 @@ export default function ReportIssue() {
     if (name && !editedFields.includes(name)) setEditedFields([...editedFields, name]);
   }
 
+  const similar = findSimilarIssues(issues, category, location);
   const isSubmitting = navigation.state === 'submitting';
 
   /** Shows the translated error message for one field (or nothing). */
@@ -160,6 +163,19 @@ export default function ReportIssue() {
             </div>
             <LocationPicker city={city} value={location} onChange={setLocation} />
             {errorFor('location')}
+            {similar.length > 0 && (
+              <div className="similar-issues" role="status">
+                <strong>{t.report.similarTitle}</strong>
+                <p>{t.report.similarHint}</p>
+                <ul>
+                  {similar.map((issue) => (
+                    <li key={issue.id}>
+                      <Link to={`/issues/${issue.id}`}>{issue.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </fieldset>
 
           <fieldset className="form-step">

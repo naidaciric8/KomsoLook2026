@@ -24,7 +24,7 @@ import { loader as officialLoader, statusAction } from './loaders/official';
 import { action as signAction, loader as petitionLoader } from './loaders/petitionDetail';
 import { loader as petitionsLoader } from './loaders/petitions';
 import { loader as priorityLoader } from './loaders/priority';
-import { action as reportAction } from './loaders/report';
+import { action as reportAction, loader as reportLoader } from './loaders/report';
 import { action as welcomeAction } from './loaders/welcome';
 
 export const router = createBrowserRouter([
@@ -44,7 +44,7 @@ export const router = createBrowserRouter([
       { path: 'issues', element: <Issues />, loader: issuesLoader },
       { path: 'issues/:issueId', element: <IssueDetail />, loader: issueLoader, action: commentAction },
       { path: 'issues/:issueId/support', action: supportAction },
-      { path: 'report', element: <ReportIssue />, action: reportAction },
+      { path: 'report', element: <ReportIssue />, loader: reportLoader, action: reportAction },
       { path: 'priority', element: <PriorityBoard />, loader: priorityLoader },
       { path: 'map', element: <MapPage />, loader: mapLoader },
       { path: 'mapa', loader: () => redirect('/map') }, // old address still works

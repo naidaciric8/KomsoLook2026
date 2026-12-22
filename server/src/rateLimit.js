@@ -1,5 +1,4 @@
-import rateLimit from 'express-rate-limit';
-
+import { rateLimit } from 'express-rate-limit'
 function limiter(max) {
   return rateLimit({
     windowMs: 60 * 1000,

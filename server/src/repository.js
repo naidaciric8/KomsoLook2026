@@ -5,6 +5,7 @@ import { AUTHORITIES, STATUS_NOTES, SUPPORT_THRESHOLD } from './constants.js';
 import { getLocalAuthority } from './authorities.js';
 import { createId, db, transaction } from './db.js';
 import { sendIssueToAuthority } from './mailer.js';
+import { priorityScore } from './priority.js';
 
 const now = () => new Date().toISOString();
 
@@ -25,6 +26,15 @@ function buildIssue(row) {
     .prepare('SELECT status, note, date FROM status_history WHERE issue_id = ? ORDER BY date, id')
     .all(row.id);
 
+  const { signatures } = db
+    .prepare(
+      `SELECT COUNT(*) AS signatures
+       FROM signatures
+       JOIN petitions ON petitions.id = signatures.petition_id
+       WHERE petitions.issue_id = ?`,
+    )
+    .get(row.id);
+
   return {
     id: row.id,
     title: row.title,
@@ -40,6 +50,13 @@ function buildIssue(row) {
     author: row.author,
     createdAt: row.created_at,
     status: row.status,
+    priorityScore: priorityScore({
+      severity: row.severity,
+      status: row.status,
+      createdAt: row.created_at,
+      supports: supporters.length,
+      signatures,
+    }),
     supporters,
     comments: comments.map((c) => ({ ...c })),
     history: history.map((h) => ({ ...h })),
@@ -86,6 +103,7 @@ export function insertIssue(input, neighborId) {
       input.author,
       createdAt,
     );
+
     addHistory(id, 'open', 'Reported by a neighbour', createdAt);
     // the reporter automatically supports their own report
     db.prepare('INSERT INTO supports (issue_id, neighbor_id, created_at) VALUES (?, ?, ?)').run(id, neighborId, createdAt);
@@ -132,6 +150,7 @@ export function toggleSupport(issueId, neighborId) {
 
 export function insertComment(issueId, author, text) {
   if (!db.prepare('SELECT 1 FROM issues WHERE id = ?').get(issueId)) return null;
+
   db.prepare('INSERT INTO comments (id, issue_id, author, text, created_at) VALUES (?, ?, ?, ?, ?)').run(
     createId('comment'),
     issueId,
@@ -139,6 +158,7 @@ export function insertComment(issueId, author, text) {
     text,
     now(),
   );
+
   return findIssueById(issueId);
 }
 
@@ -152,6 +172,7 @@ export function updateIssueStatus(issueId, status) {
       addHistory(issueId, status, STATUS_NOTES[status]);
     });
   }
+
   const updated = findIssueById(issueId);
   // an official can also send an issue manually from the official page
   if (status === 'sent' && issue.status !== 'sent') sendIssueToAuthority(updated);
@@ -225,6 +246,7 @@ export function signPetition(petitionId, name, neighborId) {
         name,
         now(),
       );
+
       const { total } = db.prepare('SELECT COUNT(*) AS total FROM signatures WHERE petition_id = ?').get(petitionId);
       if (total >= petition.goal) {
         db.prepare("UPDATE petitions SET status = 'delivered' WHERE id = ?").run(petitionId);
@@ -242,11 +264,11 @@ export function getStats() {
   return db
     .prepare(
       `SELECT
-         (SELECT COUNT(*) FROM issues)                          AS reported,
-         (SELECT COUNT(*) FROM issues WHERE status = 'resolved') AS resolved,
-         (SELECT COUNT(*) FROM issues WHERE status <> 'open')    AS sent,
-         (SELECT COUNT(*) FROM supports)                        AS supports,
-         (SELECT COUNT(*) FROM signatures)                      AS signatures`,
+        (SELECT COUNT(*) FROM issues) AS reported,
+        (SELECT COUNT(*) FROM issues WHERE status = 'resolved') AS resolved,
+        (SELECT COUNT(*) FROM issues WHERE status <> 'open') AS sent,
+        (SELECT COUNT(*) FROM supports) AS supports,
+        (SELECT COUNT(*) FROM signatures) AS signatures`,
     )
     .get();
 }

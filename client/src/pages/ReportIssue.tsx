@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Form, useActionData, useNavigation } from 'react-router';
 import LocationPicker from '../components/LocationPicker';
 import { CATEGORIES, CATEGORY_KEYS, SEVERITY_KEYS } from '../data/constants';
@@ -25,12 +25,27 @@ export default function ReportIssue() {
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
 
   const errors: FieldErrors = actionData?.errors ?? {};
+
+  // fields the user changed after the last submit, their old error message is hidden
+  const [editedFields, setEditedFields] = useState<string[]>([]);
+  const [lastActionData, setLastActionData] = useState(actionData);
+  if (actionData !== lastActionData) {
+    // new answer from the server, start over
+    setLastActionData(actionData);
+    setEditedFields([]);
+  }
+
+  function markEdited(event: FormEvent<HTMLFormElement>) {
+    const { name } = event.target as HTMLInputElement;
+    if (name && !editedFields.includes(name)) setEditedFields([...editedFields, name]);
+  }
+
   const isSubmitting = navigation.state === 'submitting';
 
   /** Shows the translated error message for one field (or nothing). */
   function errorFor(field: Field) {
     const key = errors[field];
-    return key ? <span className="form-error">{t.errors[key]}</span> : null;
+    return key && !editedFields.includes(field) ? <span className="form-error">{t.errors[key]}</span> : null;
   }
 
   async function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -51,7 +66,7 @@ export default function ReportIssue() {
         <h1>{t.report.title}</h1>
         <p className="muted">{t.report.intro}</p>
 
-        <Form method="post" className="form-card" noValidate>
+        <Form method="post" className="form-card" noValidate onChange={markEdited}>
           <fieldset className="form-step">
             <legend>
               <span>1</span> {t.report.step1}

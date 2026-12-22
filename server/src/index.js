@@ -17,7 +17,12 @@ const app = express();
 seedIfEmpty();
 
 app.use(cors());
-app.use(express.json({ limit: '5mb' })); // photos are sent as base64 text
+app.use(express.json({ limit: '5mb' })); // photos are sent as base64 
+// requests without a body get an empty object, so the routes can answer 400
+app.use((req, res, next) => {
+  req.body ??= {};
+  next();
+});
 
 // simple request logger – useful during the demo
 app.use((req, res, next) => {
@@ -50,6 +55,9 @@ app.use((error, req, res, _next) => {
 });
 
 app.listen(PORT, () => {
+    if (error.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'Invalid JSON.' });
+  }
   console.log(`✔ Komšolook API running on http://localhost:${PORT}`);
 });
 

@@ -2385,7 +2385,7 @@ h1 {
   box-shadow: 0 48px 90px -20px rgba(0, 0, 0, 0.55);
 }
 
-/* the map is only a preview here – a click goes to the card (= open /mapa) */
+/* the map is only a preview here – a click goes to the card (= open /map) */
 .hero-map__card .issue-map {
   border-radius: 0;
   pointer-events: none;
@@ -2649,7 +2649,7 @@ h1 {
 [data-theme='dark'] .role-card--dark { background: #23201c; border-color: color-mix(in srgb, var(--ink) 18%, transparent); }
 
 /* ================================== Maps ================================== */
-/* Leaflet maps (react-leaflet + OpenStreetMap): home preview, /mapa page and the report form */
+/* Leaflet maps (react-leaflet + OpenStreetMap): home preview, /map page and the report form */
 
 .issue-map {
   width: 100%;

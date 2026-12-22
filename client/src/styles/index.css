@@ -2385,7 +2385,7 @@ h1 {
   box-shadow: 0 48px 90px -20px rgba(0, 0, 0, 0.55);
 }
 
-/* the map is only a preview here – a click goes to the card (= open /mapa) */
+/* the map is only a preview here – a click goes to the card (= open /map) */
 .hero-map__card .issue-map {
   border-radius: 0;
   pointer-events: none;
@@ -2649,7 +2649,7 @@ h1 {
 [data-theme='dark'] .role-card--dark { background: #23201c; border-color: color-mix(in srgb, var(--ink) 18%, transparent); }
 
 /* ================================== Maps ================================== */
-/* Leaflet maps (react-leaflet + OpenStreetMap): home preview, /mapa page and the report form */
+/* Leaflet maps (react-leaflet + OpenStreetMap): home preview, /map page and the report form */
 
 .issue-map {
   width: 100%;
@@ -2691,6 +2691,11 @@ h1 {
 
 .map-frame--large {
   height: min(70vh, 640px);
+}
+
+.detail__map {
+  height: 300px;
+  margin: 1.5rem 0;
 }
 
 .map-toolbar {
@@ -2835,5 +2840,35 @@ h1 {
 @media (max-width: 640px) {
   .issue-map--picker {
     height: 260px;
+  }
+}
+
+/* phones up to 480px: the role chip, switches and menu button did not fit next to the logo
+   (at 375px the header was ~35px too wide and the menu button ended up off screen) */
+@media (max-width: 480px) {
+  .navbar__right {
+    min-width: 0;
+    gap: 0.25rem;
+  }
+
+  .toggles {
+    gap: 0.25rem;
+  }
+
+  /* only the icon stays on small screens, the tooltip still says what the button does */
+  .role-chip {
+    padding: 6px 8px;
+  }
+
+  .role-chip__name,
+  .role-chip__action {
+    display: none;
+  }
+}
+
+/* very narrow phones (320px): keep only the logo mark, the link still has its aria-label */
+@media (max-width: 359px) {
+  .logo > span {
+    display: none;
   }
 }

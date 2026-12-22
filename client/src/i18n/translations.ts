@@ -58,6 +58,7 @@ const en = {
   },
   priority: { Critical: 'Critical', High: 'High', Medium: 'Medium', Low: 'Low', pts: 'pts' },
   card: {
+    progress: 'Progress towards the goal',
     by: 'by',
     supported: 'Supported',
     meToo: 'Me too',
@@ -166,7 +167,7 @@ const en = {
     address: 'Street / landmark',
     addressPlaceholder: 'Street, number and neighbourhood, e.g. Titova 15, Grbavica',
     mapLabel: 'Mark the exact spot on the map',
-    mapHint: 'Click on the map where the problem is, or use your location.',
+    mapHint: 'Click on the map where the problem is, or use your location. Keyboard: arrows move the map, Enter marks its centre.',
     useMyLocation: '📍 Use my location',
     locating: 'Finding you…',
     locationDenied: 'We could not get your location. Please click on the map instead.',
@@ -321,6 +322,8 @@ const en = {
     notFound: 'This page took a wrong turn',
     generic: 'Something went wrong',
     unknown: 'Unknown error',
+    badRequest: 'Something in your request is not right. Please check it and try again.',
+    tooMany: 'You clicked too many times. Wait a minute and try again.',
     home: 'Back to home',
   },
 };
@@ -380,6 +383,7 @@ const bs: Translations = {
   },
   priority: { Critical: 'Kritično', High: 'Visoko', Medium: 'Srednje', Low: 'Nisko', pts: 'bod.' },
   card: {
+    progress: 'Napredak do cilja',
     by: 'prijavio/la',
     supported: 'Podržano',
     meToo: 'I ja',
@@ -488,7 +492,7 @@ const bs: Translations = {
     address: 'Ulica / orijentir',
     addressPlaceholder: 'Ulica, broj i naselje, npr. Titova 15, Grbavica',
     mapLabel: 'Označi tačno mjesto na mapi',
-    mapHint: 'Klikni na mapu gdje je problem ili koristi svoju lokaciju.',
+    mapHint: 'Klikni na mapu gdje je problem ili koristi svoju lokaciju. Tastatura: strelice pomjeraju mapu, Enter označi sredinu.',
     useMyLocation: '📍 Koristi moju lokaciju',
     locating: 'Tražim te…',
     locationDenied: 'Nismo mogli dobiti tvoju lokaciju. Klikni na mapu umjesto toga.',
@@ -643,6 +647,8 @@ const bs: Translations = {
     notFound: 'Ova stranica je skrenula s puta',
     generic: 'Nešto nije u redu',
     unknown: 'Nepoznata greška',
+    badRequest: 'Nešto u zahtjevu nije ispravno. Provjeri i pokušaj ponovo.',
+    tooMany: 'Previše klikova. Sačekaj minutu pa pokušaj ponovo.',
     home: 'Nazad na početnu',
   },
 };

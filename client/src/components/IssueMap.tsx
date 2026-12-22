@@ -1,31 +1,25 @@
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
 import { Link } from 'react-router';
-import { CATEGORIES, SEVERITY_WEIGHTS } from '../data/constants';
+import { CATEGORIES, SEVERITY_WEIGHTS, STATUS_COLORS } from '../data/constants';
 import { BIH_CENTER } from '../data/locations';
 import { useSettings } from '../i18n/useSettings';
 import type { Issue, IssueStatus } from '../types';
 import StatusPill from './StatusPill';
-
-/** Colour of a dot on the map for each status (red = needs help, green = fixed). */
-export const STATUS_COLORS: Record<IssueStatus, string> = {
-  open: '#d8261d',
-  sent: '#2f6fdf',
-  in_progress: '#f2a900',
-  resolved: '#2f9e6a',
-};
 
 interface Props {
   issues: Issue[];
   /** false = small preview map on the home page (no dragging, zooming or popups) */
   interactive?: boolean;
   zoom?: number;
+  /** where the map starts – defaults to the middle of BiH */
+  center?: [number, number];
 }
 
 /**
  * Map of Bosnia and Herzegovina with one coloured dot per report.
  * Uses Leaflet (react-leaflet) with free OpenStreetMap tiles – no API key needed.
  */
-export default function IssueMap({ issues, interactive = true, zoom = 8 }: Props) {
+export default function IssueMap({ issues, interactive = true, zoom = 8, center = BIH_CENTER }: Props) {
   const { t } = useSettings();
 
   // old reports saved before the map existed have no location – they are simply not drawn
@@ -36,7 +30,7 @@ export default function IssueMap({ issues, interactive = true, zoom = 8 }: Props
 
   return (
     <MapContainer
-      center={BIH_CENTER}
+      center={center}
       zoom={zoom}
       bounds={fitToDots ? located.map((issue) => [issue.lat!, issue.lng!] as [number, number]) : undefined}
       boundsOptions={{ padding: [45, 45] }}

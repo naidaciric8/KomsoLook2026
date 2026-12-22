@@ -5,7 +5,7 @@ import IssueMap, { MapLegend } from './IssueMap';
 
 /**
  * Real map in the top-right corner of the home page: every report from the database is a dot
- * (colour = status). It is only a preview – clicking anywhere on it opens the big map on /mapa.
+ * (colour = status). It is only a preview – clicking anywhere on it opens the big map on /map.
  */
 export default function HeroMap({ issues }: { issues: Issue[] }) {
   const { t } = useSettings();
@@ -18,8 +18,8 @@ export default function HeroMap({ issues }: { issues: Issue[] }) {
         role="link"
         tabIndex={0}
         aria-label={t.map.open}
-        onClick={() => navigate('/mapa')}
-        onKeyDown={(event) => event.key === 'Enter' && navigate('/mapa')}
+        onClick={() => navigate('/map')}
+        onKeyDown={(event) => event.key === 'Enter' && navigate('/map')}
       >
         <IssueMap issues={issues} interactive={false} zoom={7} />
 

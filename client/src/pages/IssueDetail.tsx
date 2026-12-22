@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useFetcher, useLoaderData, useSearchParams } from 'react-router';
 import CategoryTag from '../components/CategoryTag';
+import IssueMap from '../components/IssueMap';
 import PetitionCard from '../components/PetitionCard';
 import PriorityBadge from '../components/PriorityBadge';
 import ProgressBar from '../components/ProgressBar';
@@ -76,6 +77,13 @@ export default function IssueDetail() {
                 <dd>{formatDate(issue.createdAt)}</dd>
               </div>
             </dl>
+          
+            {/* small map with this one report – older reports without a location skip it */}
+            {issue.lat !== null && issue.lng !== null && (
+              <div className="map-frame detail__map">
+                <IssueMap issues={[issue]} center={[issue.lat, issue.lng]} zoom={15} />
+              </div>
+            )}
 
             <Comments />
           </div>
@@ -202,17 +210,46 @@ function Comments() {
 
 function ShareButton() {
   const [copied, setCopied] = useState(false);
+  // true when the browser won't let us copy (http, iframe, old browser), then we just show the link
+  const [showLink, setShowLink] = useState(false);
   const { t } = useSettings();
+  const url = window.location.href;
 
-  async function copyLink() {
-    await navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  async function share() {
+    // on phones open the normal share menu (Viber, WhatsApp...)
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url });
+        return;
+      } catch (error) {
+        if ((error as Error).name === 'AbortError') return; // user closed the menu
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setShowLink(true);
+    }
   }
 
   return (
-    <button type="button" className="btn btn--ghost btn--block" onClick={copyLink}>
-      {copied ? t.detail.copied : t.detail.share}
-    </button>
+    <>
+      <button type="button" className="btn btn--ghost btn--block" onClick={share}>
+        {copied ? t.detail.copied : t.detail.share}
+      </button>
+      {showLink && (
+        <input
+          className="input"
+          readOnly
+          value={url}
+          aria-label={t.detail.share}
+          autoFocus
+          onFocus={(event) => event.target.select()}
+        />
+      )}
+    </>
   );
 }

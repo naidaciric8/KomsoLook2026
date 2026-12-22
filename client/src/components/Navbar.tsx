@@ -14,7 +14,7 @@ export default function Navbar() {
   const links = [
     { to: '/issues', label: t.nav.issues },
     { to: '/priority', label: t.nav.priority },
-    { to: '/mapa', label: t.nav.map },
+    { to: '/map', label: t.nav.map },
     { to: '/petitions', label: t.nav.petitions },
     { to: '/about', label: t.nav.about },
     // only officials see their own page in the menu
@@ -61,7 +61,13 @@ export default function Navbar() {
 
           {/* language + theme switches stay visible on every screen size */}
           <div className="toggles">
-            <button type="button" className="role-chip" onClick={leave} title={t.nav.changeRole}>
+            <button
+              type="button"
+              className="role-chip"
+              onClick={leave}
+              aria-label={role === 'official' ? t.nav.logout : t.nav.changeRole}
+              title={role === 'official' ? t.nav.logout : t.nav.changeRole}
+            >
               <span aria-hidden="true">{role === 'official' ? '🏛️' : '👤'}</span>
               <span className="role-chip__name">{role === 'official' ? t.nav.officialRole : t.nav.citizen}</span>
               <span className="role-chip__action">{role === 'official' ? t.nav.logout : t.nav.changeRole}</span>

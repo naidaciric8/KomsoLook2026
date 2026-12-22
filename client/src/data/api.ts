@@ -21,6 +21,15 @@ export class ValidationError extends Error {
   }
 }
 
+/** Error with a key, so ErrorPage can show the text in the chosen language. */
+export class MessageError extends Error{
+  key: 'badRequest' | 'tooMany';
+
+  constructor(key: 'badRequest' | 'tooMany'){
+    super(key);
+    this.key = key;
+  }
+}
 async function request<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
   let response: Response;
   try {
@@ -40,6 +49,8 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
   const data = await response.json().catch(() => ({}));
 
   if (response.status === 400 && data.errors) throw new ValidationError(data.errors);
+  if (response.status === 400) throw new MessageError('badRequest');
+  if (response.status === 429) throw new MessageError('tooMany');
   if (response.status === 401) throw new UnauthorizedError(data.message ?? 'Unauthorized');
   if (response.status === 404) throw new Response(data.message ?? 'Not found', { status: 404 });
   if (!response.ok) throw new Error(data.message ?? `Request failed (${response.status})`);

@@ -46,7 +46,8 @@ export const router = createBrowserRouter([
       { path: 'issues/:issueId/support', action: supportAction },
       { path: 'report', element: <ReportIssue />, action: reportAction },
       { path: 'priority', element: <PriorityBoard />, loader: priorityLoader },
-      { path: 'mapa', element: <MapPage />, loader: mapLoader },
+      { path: 'map', element: <MapPage />, loader: mapLoader },
+      { path: 'mapa', loader: () => redirect('/map') }, // old address still works
       { path: 'petitions', element: <Petitions />, loader: petitionsLoader },
       { path: 'petitions/new', element: <NewPetition />, loader: newPetitionLoader, action: newPetitionAction },
       { path: 'petitions/:petitionId', element: <PetitionDetail />, loader: petitionLoader, action: signAction },

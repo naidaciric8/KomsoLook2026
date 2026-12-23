@@ -1,9 +1,10 @@
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
 import { Link } from 'react-router';
-import { CATEGORIES, SEVERITY_WEIGHTS, STATUS_COLORS } from '../data/constants';
+import { CATEGORIES, PRIORITY_COLORS, SEVERITY_WEIGHTS, STATUS_COLORS } from '../data/constants';
 import { BIH_CENTER } from '../data/locations';
 import { useSettings } from '../i18n/useSettings';
-import type { Issue, IssueStatus } from '../types';
+import type { Issue, IssueStatus, PriorityLevel } from '../types';
+import { priorityLevel } from '../utils/priority';
 import StatusPill from './StatusPill';
 
 interface Props {
@@ -13,13 +14,15 @@ interface Props {
   zoom?: number;
   /** where the map starts – defaults to the middle of BiH */
   center?: [number, number];
+  /** priority score for each issue id – when given, dots are coloured by priority instead of status */
+  scores?: Record<string, number>;
 }
 
 /**
  * Map of Bosnia and Herzegovina with one coloured dot per report.
  * Uses Leaflet (react-leaflet) with free OpenStreetMap tiles – no API key needed.
  */
-export default function IssueMap({ issues, interactive = true, zoom = 8, center = BIH_CENTER }: Props) {
+export default function IssueMap({ issues, interactive = true, zoom = 8, center = BIH_CENTER, scores }: Props) {
   const { t } = useSettings();
 
   // old reports saved before the map existed have no location – they are simply not drawn
@@ -59,7 +62,7 @@ export default function IssueMap({ issues, interactive = true, zoom = 8, center 
           pathOptions={{
             color: '#ffffff',
             weight: 2,
-            fillColor: STATUS_COLORS[issue.status],
+            fillColor: scores ? PRIORITY_COLORS[priorityLevel(scores[issue.id])] : STATUS_COLORS[issue.status],
             fillOpacity: 0.9,
           }}
           interactive={interactive}
@@ -99,6 +102,21 @@ export function MapLegend({ counts }: { counts?: Record<IssueStatus, number> }) 
           <i style={{ backgroundColor: STATUS_COLORS[status] }} />
           {t.statuses[status]}
           {counts && <strong>{counts[status]}</strong>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Colour key for the map on /issues, where dots are coloured by priority. */
+export function PriorityLegend() {
+  const { t } = useSettings();
+  return (
+    <ul className="map-legend">
+      {(Object.keys(PRIORITY_COLORS) as PriorityLevel[]).map((level) => (
+        <li key={level}>
+          <i style={{ backgroundColor: PRIORITY_COLORS[level] }} />
+          {t.priority[level]}
         </li>
       ))}
     </ul>

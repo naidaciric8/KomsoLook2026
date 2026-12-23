@@ -2693,6 +2693,15 @@ h1 {
   height: min(70vh, 640px);
 }
 
+.issues-map {
+  height: 360px;
+  margin-top: 1.5rem;
+}
+
+.issues-grid {
+  margin-top: 1.5rem;
+}
+
 .detail__map {
   height: 300px;
   margin: 1.5rem 0;

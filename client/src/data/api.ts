@@ -2,14 +2,13 @@
 // Components and loaders never call fetch() directly.
 
 import type { Category, Issue, IssueStatus, Petition, Severity } from '../types';
-import { priorityScore } from '../utils/priority';
 import { getNeighbor } from './neighbor';
 import { getToken } from './session';
 
 const API_URL = '/api'; // Vite forwards /api to http://localhost:4000 (see vite.config.ts)
 
 /** Error thrown when the server answers 401 – the official must log in again. */
-export class UnauthorizedError extends Error {}
+export class UnauthorizedError extends Error { }
 
 /** Error thrown when the server answers with 400 and a list of field errors. */
 export class ValidationError extends Error {
@@ -22,10 +21,10 @@ export class ValidationError extends Error {
 }
 
 /** Error with a key, so ErrorPage can show the text in the chosen language. */
-export class MessageError extends Error{
+export class MessageError extends Error {
   key: 'badRequest' | 'tooMany';
 
-  constructor(key: 'badRequest' | 'tooMany'){
+  constructor(key: 'badRequest' | 'tooMany') {
     super(key);
     this.key = key;
   }
@@ -61,6 +60,9 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
 /* ---------------------------------- Issues --------------------------------- */
 
 export const getIssues = () => request<Issue[]>('/issues');
+
+/** All issues, the most urgent first. The server calculates the score and sorts them. */
+export const getIssuesByPriority = () => request<Issue[]>('/issues?sort=priority');
 
 export const getIssue = (id: string) => request<Issue>(`/issues/${id}`);
 
@@ -128,11 +130,10 @@ export const resetDemoData = () => request<{ ok: boolean }>('/reset', { method: 
 
 /** Unresolved issues sorted by priority score (highest first), each with its score. */
 export async function getRankedIssues() {
-  const [issues, petitions] = await Promise.all([getIssues(), getPetitions()]);
+  const issues = await getIssuesByPriority();
   return issues
     .filter((issue) => issue.status !== 'resolved')
-    .map((issue) => ({ issue, score: priorityScore(issue, petitions) }))
-    .sort((a, b) => b.score - a.score);
+    .map((issue) => ({ issue, score: issue.priorityScore }));
 }
 
 /* ----------------------------------- Auth ---------------------------------- */

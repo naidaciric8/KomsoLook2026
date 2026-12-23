@@ -2,7 +2,6 @@ import { type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
 import { addComment, getIssue, getPetitions, getRankedIssues, toggleSupport } from '../data/api';
 import { saveNeighbor } from '../data/neighbor';
 import type { ErrorKey } from '../i18n/translations';
-import { priorityScore } from '../utils/priority';
 
 export async function loader({ params }: LoaderFunctionArgs) {
   // getIssue throws a 404 Response if the id does not exist -> ErrorPage shows "not found"
@@ -15,7 +14,7 @@ export async function loader({ params }: LoaderFunctionArgs) {
 
   return {
     issue,
-    score: priorityScore(issue, petitions),
+    score: issue.priorityScore,
     rank,
     linkedPetitions: petitions.filter((p) => p.issueId === issue.id),
   };

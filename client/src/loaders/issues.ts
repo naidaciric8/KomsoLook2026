@@ -1,6 +1,5 @@
 import { type LoaderFunctionArgs } from 'react-router';
-import { getIssues, getPetitions } from '../data/api';
-import { priorityScore } from '../utils/priority';
+import { getIssues } from '../data/api';
 
 type SortOption = 'priority' | 'newest' | 'support';
 
@@ -15,7 +14,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     sort: (params.get('sort') ?? 'priority') as SortOption,
   };
 
-  const [allIssues, petitions] = await Promise.all([getIssues(), getPetitions()]);
+  const allIssues = await getIssues();
   const search = filters.q.trim().toLowerCase();
 
   const issues = allIssues
@@ -29,7 +28,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         issue.description.toLowerCase().includes(search) ||
         issue.address.toLowerCase().includes(search),
     )
-    .map((issue) => ({ issue, score: priorityScore(issue, petitions) }));
+    .map((issue) => ({ issue, score: issue.priorityScore }));
 
   issues.sort((a, b) => {
     if (filters.sort === 'newest') return b.issue.createdAt.localeCompare(a.issue.createdAt);

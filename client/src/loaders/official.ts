@@ -1,8 +1,7 @@
 import { redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
-import { checkOfficial, getIssues, getPetitions, setIssueStatus, UnauthorizedError } from '../data/api';
+import { checkOfficial, getIssuesByPriority, setIssueStatus, UnauthorizedError } from '../data/api';
 import { clearSession, getRole } from '../data/session';
 import type { IssueStatus } from '../types';
-import { priorityScore } from '../utils/priority';
 
 /** Only officials may open this page – everybody else goes to the welcome screen. */
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -26,12 +25,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     status: params.get('status') ?? '',
   };
 
-  const [issues, petitions] = await Promise.all([getIssues(), getPetitions()]);
+  const issues = await getIssuesByPriority();
 
   // every report (resolved ones too), the most urgent first
   const rows = issues
-    .map((issue) => ({ issue, score: priorityScore(issue, petitions) }))
-    .sort((a, b) => b.score - a.score)
+    .map((issue) => ({ issue, score: issue.priorityScore }))
     .filter(({ issue }) => !filters.city || issue.neighborhood === filters.city)
     .filter(({ issue }) => !filters.category || issue.category === filters.category)
     .filter(({ issue }) => !filters.status || issue.status === filters.status);

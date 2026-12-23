@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 const dataFolder = fileURLToPath(new URL('../data/', import.meta.url));
 mkdirSync(dataFolder, { recursive: true });
 
-export const db = new DatabaseSync(`${dataFolder}komsolook.db`);
-
+// the tests set DB_PATH to ':memory:', so they never touch the real database
+export const db = new DatabaseSync(process.env.DB_PATH ?? `${dataFolder}komsolook.db`);
 db.exec(`
   PRAGMA foreign_keys = ON;
 

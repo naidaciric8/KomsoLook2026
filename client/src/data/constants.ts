@@ -1,4 +1,4 @@
-import type { Category, IssueStatus, Severity } from '../types';
+import type { Category, IssueStatus, PriorityLevel, Severity } from '../types';
 // Texts (labels, authority names) live in i18n/translations.ts – here are only the non-text values.
 
 export const CATEGORIES: Record<Category, { icon: string; color: string }> = {
@@ -31,6 +31,14 @@ export const STATUS_COLORS: Record<IssueStatus, string> = {
   sent: '#2f6fdf',
   in_progress: '#f2a900',
   resolved: '#2f9e6a',
+};
+
+/** Colour of a dot on the /issues map for each priority level. */
+export const PRIORITY_COLORS: Record<PriorityLevel, string> = {
+  Critical: '#d8261d',
+  High: '#ef7d1a',
+  Medium: '#f2c200',
+  Low: '#2f9e6a',
 };
 
 /** Number of neighbour supports needed before a report is sent to the authorities. */

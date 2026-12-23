@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Form, Link, useLoaderData, useSubmit } from 'react-router';
 import EmptyState from '../components/EmptyState';
 import IssueCard from '../components/IssueCard';
+import IssueMap, { PriorityLegend } from '../components/IssueMap';
 import { CATEGORIES, CATEGORY_KEYS, STATUS_KEYS } from '../data/constants';
 import { CITIES_BY_REGION } from '../data/locations';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -106,11 +107,21 @@ export default function Issues() {
             </p>
           </EmptyState>
         ) : (
-          <div className="grid grid--3">
-            {issues.map(({ issue, score }) => (
-              <IssueCard key={issue.id} issue={issue} score={score} />
-            ))}
-          </div>
+          <>
+            <div className="map-frame issues-map">
+              <IssueMap
+                issues={issues.map(({ issue }) => issue)}
+                scores={Object.fromEntries(issues.map(({ issue, score }) => [issue.id, score]))}
+              />
+            </div>
+            <PriorityLegend />
+
+            <div className="grid grid--3 issues-grid">
+              {issues.map(({ issue, score }) => (
+                <IssueCard key={issue.id} issue={issue} score={score} />
+              ))}
+            </div>
+          </>
         )}
       </div>
     </section>

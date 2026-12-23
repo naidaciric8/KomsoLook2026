@@ -24,11 +24,13 @@ which problem affects the most people.
 | 📬 **Automatic escalation** | At **15 supports** an issue is automatically *sent* to the responsible authority |
 | 🖊️ **Petitions** | Start a petition (optionally linked to an issue), collect signatures, delivered at the goal |
 | 💬 **Comments & timeline** | Neighbours add updates, every status change is shown on a timeline |
-| 🏛️ **Authority view** | Demo switch on the priority board – a municipality worker can mark issues *in progress / resolved* |
+| 🏛️ **Authority view** | Officials log in with a password, see all reports in one table and change their status |
 | 🗺️ **Map** | Every report is a dot on a live map; the exact spot is picked on the map when reporting |
 | 🔁 **Similar reports** | The form warns if an unresolved report of the same category exists within 300 m |
 | 🔍 **Search & filters** | Filter by category, city (all of Bosnia and Herzegovina), status; sort by priority, newest, most supported |
 | 📱 **Responsive** | Works on phones, tablets and desktops |
+| 📲 **Installable (PWA)** | Can be added to the home screen and opens even without internet |
+| ♿ **Accessible** | Labels for screen readers, and the spot on the map can be picked with the keyboard |
 | 🌍 **Bosnian / English** | Language switch in the header, remembered in `localStorage` |
 | 🌙 **Dark / light theme** | Theme switch in the header; first visit follows the operating system setting |
 
@@ -74,7 +76,7 @@ Open **http://localhost:5173** 🎉
 
 - API runs on http://localhost:4000 (Vite forwards every `/api` request to it).
 - The database file is created automatically in `server/data/komsolook.db` and filled with demo data.
-- `npm run reset-db` (or the *Reset demo data* button in the footer) puts the demo data back – do it before presenting.
+- `npm run reset-db` (or the *Reset demo data* button in the footer, visible only to officials) puts the demo data back – do it before presenting.
 
 ---
 
@@ -116,6 +118,17 @@ The first screen asks **"Who are you?"**:
   and the form suggests supporting them instead of creating a duplicate.
 - **Older reports** without a spot have `lat` and `lng` set to `NULL`. They work normally, only without a map.
 
+## 4e. Phones, accessibility and privacy
+
+- **Install:** `client/public/manifest.webmanifest` and the icons let people add the app to their home screen.
+- **Offline:** the service worker (`client/public/sw.js`) keeps the app files, so the app opens without internet.
+  Reports are not cached, because old data would be misleading. The user sees a clear message instead.
+  It runs only in the production build (`npm run build`), not in `npm run dev`.
+- **Accessibility:** buttons and errors are readable by screen readers. On the map, the arrows move it and Enter picks the centre.
+- **Errors:** messages for 400, 429 and no connection are shown in the selected language.
+- **Privacy:** citizens need no account or e-mail, and reports can be anonymous. The browser keeps a random
+  neighbour id (and the name, if you type one), so one person can support a report once.
+
 ## 5. Project structure
 
 ```
@@ -149,7 +162,7 @@ KomsoLook2026/
         │   └── constants.ts← categories, colours, labels
         ├── i18n/           ← translations (en + bs), SettingsContext (language + theme), useSettings hook
         ├── hooks/          ← useCountUp, useDocumentTitle, useFormat
-        ├── utils/          ← priority score, dates, image resize
+        ├── utils/          ← priority level, dates, image resize
         ├── components/     ← Navbar, IssueCard, SupportButton, PetitionCard, …
         ├── pages/          ← Home, Issues, IssueDetail, ReportIssue, PriorityBoard, Petitions, …
         └── styles/index.css

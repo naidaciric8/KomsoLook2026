@@ -326,6 +326,7 @@ const en = {
     unknown: 'Unknown error',
     badRequest: 'Something in your request is not right. Please check it and try again.',
     tooMany: 'You clicked too many times. Wait a minute and try again.',
+    offline: 'Cannot reach the server. Check your internet connection and try again.',
     home: 'Back to home',
   },
 };
@@ -653,6 +654,7 @@ const bs: Translations = {
     unknown: 'Nepoznata greška',
     badRequest: 'Nešto u zahtjevu nije ispravno. Provjeri i pokušaj ponovo.',
     tooMany: 'Previše klikova. Sačekaj minutu pa pokušaj ponovo.',
+    offline: 'Server nije dostupan. Provjeri internet i pokušaj ponovo.',
     home: 'Nazad na početnu',
   },
 };

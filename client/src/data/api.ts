@@ -22,9 +22,9 @@ export class ValidationError extends Error {
 
 /** Error with a key, so ErrorPage can show the text in the chosen language. */
 export class MessageError extends Error {
-  key: 'badRequest' | 'tooMany';
+  key: 'badRequest' | 'tooMany' | 'offline';
 
-  constructor(key: 'badRequest' | 'tooMany') {
+  constructor(key: 'badRequest' | 'tooMany' | 'offline') {
     super(key);
     this.key = key;
   }
@@ -42,7 +42,7 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
       body: options.body ? JSON.stringify(options.body) : undefined,
     });
   } catch {
-    throw new Error('Cannot reach the server. Is the backend running (npm run dev)?');
+    throw new MessageError('offline');
   }
 
   const data = await response.json().catch(() => ({}));

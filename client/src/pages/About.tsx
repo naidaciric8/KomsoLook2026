@@ -46,7 +46,12 @@ export default function About() {
             </div>
           ))}
         </div>
-
+        <h2>{t.about.privacyTitle}</h2>
+        <ul>
+          {t.about.privacy.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
         <p className="about-cta">
           <Link to="/report" className="btn btn--primary btn--large">
             {t.about.cta}

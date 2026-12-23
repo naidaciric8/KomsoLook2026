@@ -318,6 +318,12 @@ const en = {
       'Resolved issues leave the board.',
     ],
     where: 'Where do reports go?',
+    privacyTitle: 'Your privacy',
+    privacy: [
+      'You need no account or e-mail, and reports can be anonymous.',
+      'Reports, photos and comments are public, so please do not include personal data.',
+      'Your location is used only when you press "Use my location".',
+    ],
     cta: 'Report your first issue',
   },
   error: {
@@ -646,6 +652,12 @@ const bs: Translations = {
       'Riješeni problemi nestaju sa liste.',
     ],
     where: 'Gdje idu prijave?',
+    privacyTitle: 'Tvoja privatnost',
+    privacy: [
+      'Ne treba ti nalog ni e-mail, a prijava može biti anonimna.',
+      'Prijave, slike i komentari su javni, zato nemoj upisivati lične podatke.',
+      'Tvoja lokacija se koristi samo kad klikneš „Koristi moju lokaciju“.',
+    ],
     cta: 'Prijavi svoj prvi problem',
   },
   error: {

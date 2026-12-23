@@ -42,6 +42,20 @@ severity: low = 1, medium = 2, high = 3, critical = 4
 Critical ≥ 100 · High ≥ 70 · Medium ≥ 40 · Low < 40     (resolved issues = 0)
 ```
 
+### Screenshots
+
+| Home page | Who are you? |
+| --- | --- |
+| ![Home page with a live map](docs/screenshots/home.jpg) | ![Choice between citizen and official](docs/screenshots/welcome.jpg) |
+
+| Picking the spot on the map | Priority board |
+| --- | --- |
+| ![Report form with a marked spot](docs/screenshots/report-map.jpg) | ![Reports ranked by score](docs/screenshots/priority-board.jpg) |
+
+**Official view** – all reports in one table, the most urgent first:
+
+![Official view with statuses and filters](docs/screenshots/official-view.jpg)
+
 ---
 
 ## 3. Tech stack (everything we covered in class)

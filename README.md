@@ -14,6 +14,40 @@ Potholes, broken street lights, overflowing bins and dangerous crossings are usu
 not at all. Single complaints get lost, the same problem is reported ten times, and the municipality has no idea
 which problem affects the most people.
 
+### What people told us
+
+We ran an anonymous online survey (10 questions). The clearest result: **20 of 33 people
+never reported a problem** they noticed, and of the 13 who did, only **1** says it was solved.
+
+We received 72 responses. 39 of them arrived within seven minutes and were filled in for about 10 seconds each, so we
+cannot be sure they are real. We rely on the other 33 and show both columns:
+
+| Question | 33 reliable | All 72 |
+| --- | --- | --- |
+| Notice problems at least a few times a month | 33 (100%) | 62 (86%) |
+| Never reported a problem | 20 (61%) | 35 (49%) |
+| – did not know whom to contact | 14 | 19 |
+| – thought it would not help | 6 | 16 |
+| Reported a problem and it was solved | 1 of 13 | 17 of 37 |
+| How hard is it to report? (5 = very hard) | 3.7 | 3.4 |
+| Satisfied with how fast problems are solved? (5 = fully) | 1.8 | 2.4 |
+| Would definitely or probably use an app like this | 23 (70%) | 48 (67%) |
+
+**Biggest problems** (33 people, several answers possible): potholes 27, waste 19, water and sewage 16, street lights 11,
+unsafe crossings 9, stray dogs 9, parks and playgrounds 6.
+
+**What would motivate them, and what we built:**
+
+| People want | Votes (of 33) | In Komšolook |
+| --- | --- | --- |
+| Quick report with a photo and location | 19 | 4-step form with a map |
+| To see the status of their report | 17 | Status and timeline on every report |
+| Automatic delivery to the right service | 16 | E-mail to the authority at 15 supports |
+| Anonymous reports | 9 | No account, the name is optional |
+| Support from neighbours | 5 | "Me too" button |
+
+*The survey was shared in our own groups and 23 of the 33 people are aged 18–24, so it does not represent the whole country.*
+
 ## 2. Our solution
 
 | Feature | What it does |

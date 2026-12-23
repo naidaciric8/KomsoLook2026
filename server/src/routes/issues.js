@@ -14,16 +14,18 @@ import { text, validateIssue } from '../validation.js';
 
 const router = Router();
 
-// GET /api/issues – all issues
-router.get('/', (req, res) => {
-  res.json(findAllIssues());
-});
-
 // GET /api/issues – all issues, newest first (?sort=priority – most urgent first)
 router.get('/', (req, res) => {
   const issues = findAllIssues();
   if (req.query.sort === 'priority') issues.sort((a, b) => b.priorityScore - a.priorityScore);
   res.json(issues);
+});
+
+// GET /api/issues/:id – one issue
+router.get('/:id', (req, res) => {
+  const issue = findIssueById(req.params.id);
+  if (!issue) return res.status(404).json({ message: 'Issue not found' });
+  res.json(issue);
 });
 
 // POST /api/issues – report a new issue

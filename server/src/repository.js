@@ -11,65 +11,79 @@ const now = () => new Date().toISOString();
 
 /* --------------------------------- Issues --------------------------------- */
 
-/** Turns a row from the `issues` table + its related rows into one Issue object. */
-function buildIssue(row) {
-  const supporters = db
-    .prepare('SELECT neighbor_id FROM supports WHERE issue_id = ? ORDER BY created_at')
-    .all(row.id)
-    .map((s) => s.neighbor_id);
+/**
+ * Loads the related rows of many issues or petitions with ONE query and groups them by `ownerId`.
+ * Without this, a list of 100 issues would need 4 extra queries for every issue (the "N+1 queries" problem).
+ */
+function loadGrouped(sql, ids) {
+  const placeholders = ids.map(() => '?').join(', ');
+  const rows = db.prepare(sql.replace('(?)', `(${placeholders})`)).all(...ids);
+  return Object.groupBy(rows, (row) => row.ownerId);
+}
 
-  const comments = db
-    .prepare('SELECT id, author, text, created_at AS createdAt FROM comments WHERE issue_id = ? ORDER BY created_at')
-    .all(row.id);
+/** Turns rows from the `issues` table + their related rows into Issue objects. */
+function buildIssues(rows) {
+  const ids = rows.map((row) => row.id);
 
-  const history = db
-    .prepare('SELECT status, note, date FROM status_history WHERE issue_id = ? ORDER BY date, id')
-    .all(row.id);
+  const supports = loadGrouped(
+    'SELECT issue_id AS ownerId, neighbor_id AS neighborId FROM supports WHERE issue_id IN (?) ORDER BY created_at',
+    ids,
+  );
+  const comments = loadGrouped(
+    `SELECT issue_id AS ownerId, id, author, text, created_at AS createdAt
+     FROM comments WHERE issue_id IN (?) ORDER BY created_at`,
+    ids,
+  );
+  const history = loadGrouped(
+    'SELECT issue_id AS ownerId, status, note, date FROM status_history WHERE issue_id IN (?) ORDER BY date, id',
+    ids,
+  );
+  const signatures = loadGrouped(
+    `SELECT petitions.issue_id AS ownerId, COUNT(*) AS total
+     FROM signatures JOIN petitions ON petitions.id = signatures.petition_id
+     WHERE petitions.issue_id IN (?) GROUP BY petitions.issue_id`,
+    ids,
+  );
 
-  const { signatures } = db
-    .prepare(
-      `SELECT COUNT(*) AS signatures
-       FROM signatures
-       JOIN petitions ON petitions.id = signatures.petition_id
-       WHERE petitions.issue_id = ?`,
-    )
-    .get(row.id);
+  return rows.map((row) => {
+    const supporters = (supports[row.id] ?? []).map((s) => s.neighborId);
 
-  return {
-    id: row.id,
-    title: row.title,
-    description: row.description,
-    category: row.category,
-    severity: row.severity,
-    neighborhood: row.neighborhood,
-    address: row.address,
-    lat: row.lat ?? null,
-    lng: row.lng ?? null,
-    localAuthority: getLocalAuthority(row.neighborhood, row.category),
-    photo: row.photo ?? undefined,
-    author: row.author,
-    createdAt: row.created_at,
-    status: row.status,
-    priorityScore: priorityScore({
+    return {
+      id: row.id,
+      title: row.title,
+      description: row.description,
+      category: row.category,
       severity: row.severity,
-      status: row.status,
+      neighborhood: row.neighborhood,
+      address: row.address,
+      lat: row.lat ?? null,
+      lng: row.lng ?? null,
+      localAuthority: getLocalAuthority(row.neighborhood, row.category),
+      photo: row.photo ?? undefined,
+      author: row.author,
       createdAt: row.created_at,
-      supports: supporters.length,
-      signatures,
-    }),
-    supporters,
-    comments: comments.map((c) => ({ ...c })),
-    history: history.map((h) => ({ ...h })),
-  };
+      status: row.status,
+      priorityScore: priorityScore({
+        severity: row.severity,
+        status: row.status,
+        createdAt: row.created_at,
+        supports: supporters.length,
+        signatures: signatures[row.id]?.[0].total ?? 0,
+      }),
+      supporters,
+      comments: (comments[row.id] ?? []).map(({ id, author, text, createdAt }) => ({ id, author, text, createdAt })),
+      history: (history[row.id] ?? []).map(({ status, note, date }) => ({ status, note, date })),
+    };
+  });
 }
 
 export function findAllIssues() {
-  return db.prepare('SELECT * FROM issues ORDER BY created_at DESC').all().map(buildIssue);
+  return buildIssues(db.prepare('SELECT * FROM issues ORDER BY created_at DESC').all());
 }
 
 export function findIssueById(id) {
   const row = db.prepare('SELECT * FROM issues WHERE id = ?').get(id);
-  return row ? buildIssue(row) : null;
+  return row ? buildIssues([row])[0] : null;
 }
 
 function addHistory(issueId, status, note, date = now()) {
@@ -181,12 +195,15 @@ export function updateIssueStatus(issueId, status) {
 
 /* -------------------------------- Petitions -------------------------------- */
 
-function buildPetition(row) {
-  const signatures = db
-    .prepare('SELECT name, neighbor_id AS neighborId, date FROM signatures WHERE petition_id = ? ORDER BY date')
-    .all(row.id);
+/** Turns rows from the `petitions` table + their signatures into Petition objects. */
+function buildPetitions(rows) {
+  const signatures = loadGrouped(
+    `SELECT petition_id AS ownerId, name, neighbor_id AS neighborId, date
+     FROM signatures WHERE petition_id IN (?) ORDER BY date`,
+    rows.map((row) => row.id),
+  );
 
-  return {
+  return rows.map((row) => ({
     id: row.id,
     title: row.title,
     description: row.description,
@@ -195,17 +212,17 @@ function buildPetition(row) {
     createdAt: row.created_at,
     issueId: row.issue_id ?? undefined,
     status: row.status,
-    signatures: signatures.map((s) => ({ ...s })),
-  };
+    signatures: (signatures[row.id] ?? []).map(({ name, neighborId, date }) => ({ name, neighborId, date })),
+  }));
 }
 
 export function findAllPetitions() {
-  return db.prepare('SELECT * FROM petitions ORDER BY created_at DESC').all().map(buildPetition);
+  return buildPetitions(db.prepare('SELECT * FROM petitions ORDER BY created_at DESC').all());
 }
 
 export function findPetitionById(id) {
   const row = db.prepare('SELECT * FROM petitions WHERE id = ?').get(id);
-  return row ? buildPetition(row) : null;
+  return row ? buildPetitions([row])[0] : null;
 }
 
 export function insertPetition(input, neighborId) {

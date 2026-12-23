@@ -14,9 +14,11 @@ import { text, validateIssue } from '../validation.js';
 
 const router = Router();
 
-// GET /api/issues – all issues
+// GET /api/issues – all issues, newest first (?sort=priority – most urgent first)
 router.get('/', (req, res) => {
-  res.json(findAllIssues());
+  const issues = findAllIssues();
+  if (req.query.sort === 'priority') issues.sort((a, b) => b.priorityScore - a.priorityScore);
+  res.json(issues);
 });
 
 // GET /api/issues/:id – one issue

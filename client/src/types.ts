@@ -50,6 +50,7 @@ export interface Issue {
   author: string;
   createdAt: string;
   status: IssueStatus;
+  priorityScore: number; // calculated on the server
   supporters: string[]; // ids of neighbours who supported the report
   comments: Comment[];
   history: StatusChange[];

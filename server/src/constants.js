@@ -24,3 +24,6 @@ export const STATUS_NOTES = {
   in_progress: 'Authority started working on it',
   resolved: 'Problem fixed 🎉',
 };
+
+/** Points for each severity in the priority score. */
+export const SEVERITY_WEIGHTS = { low: 1, medium: 2, high: 3, critical: 4 };

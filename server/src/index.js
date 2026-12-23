@@ -57,6 +57,7 @@ app.use((error, req, res, _next) => {
   res.status(500).json({ message: 'Something went wrong on the server.' });
 });
  
-app.listen(PORT, () => {
-  console.log(`✔ Komšolook API running on http://localhost:${PORT}`);
+// exported so the tests can stop the server when they finish
+export const server = app.listen(PORT, () => {
+    console.log(`✔ Komšolook API running on http://localhost:${PORT}`);
 });

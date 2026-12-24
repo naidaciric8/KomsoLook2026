@@ -35,9 +35,11 @@ export const router = createBrowserRouter([
     element: <Layout />,
     errorElement: <ErrorPage />,
     // nobody enters the app before choosing a role
-    loader: () => {
-      if (!getRole()) throw redirect('/welcome');
-      return null;
+    loader: ({ request }) => {
+      if (getRole()) return null;
+      // remember the page, so a shared link still opens it after the choice
+      const { pathname, search } = new URL(request.url);
+      throw redirect(pathname === '/' ? '/welcome' : `/welcome?next=${encodeURIComponent(pathname + search)}`);
     },
     children: [
       { index: true, element: <Home />, loader: homeLoader },

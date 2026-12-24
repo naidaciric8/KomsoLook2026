@@ -213,7 +213,8 @@ function ShareButton() {
   // true when the browser won't let us copy (http, iframe, old browser), then we just show the link
   const [showLink, setShowLink] = useState(false);
   const { t } = useSettings();
-  const url = window.location.href;
+  // without ?new=1, so the neighbours do not see the "Thank you" banner
+  const url = window.location.origin + window.location.pathname;
 
   async function share() {
     // on phones open the normal share menu (Viber, WhatsApp...)

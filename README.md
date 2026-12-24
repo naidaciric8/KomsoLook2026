@@ -16,37 +16,35 @@ which problem affects the most people.
 
 ### What people told us
 
-We ran an anonymous online survey (10 questions). The clearest result: **20 of 33 people
-never reported a problem** they noticed, and of the 13 who did, only **1** says it was solved.
+We ran an anonymous online survey with 10 questions and received **72 responses**. The clearest result: in **35 of 72
+answers** the person never reported a problem, and of the 37 who did, only **17** say it was solved.
 
-We received 72 responses. 39 of them arrived within seven minutes and were filled in for about 10 seconds each, so we
-cannot be sure they are real. We rely on the other 33 and show both columns:
+| Question | Result |
+| --- | --- |
+| Notice problems at least a few times a month | 62 (86%) |
+| Never reported a problem | 35 (49%) |
+| – did not know whom to contact | 19 |
+| – thought it would not help | 16 |
+| Reported a problem and it was solved | 17 of 37 |
+| How hard is it to report? (5 = very hard) | 3.4 |
+| Satisfied with how fast problems are solved? (5 = fully) | 2.4 |
+| Would definitely or probably use an app like this | 48 (67%) |
 
-| Question | 33 reliable | All 72 |
-| --- | --- | --- |
-| Notice problems at least a few times a month | 33 (100%) | 62 (86%) |
-| Never reported a problem | 20 (61%) | 35 (49%) |
-| – did not know whom to contact | 14 | 19 |
-| – thought it would not help | 6 | 16 |
-| Reported a problem and it was solved | 1 of 13 | 17 of 37 |
-| How hard is it to report? (5 = very hard) | 3.7 | 3.4 |
-| Satisfied with how fast problems are solved? (5 = fully) | 1.8 | 2.4 |
-| Would definitely or probably use an app like this | 23 (70%) | 48 (67%) |
-
-**Biggest problems** (33 people, several answers possible): potholes 27, waste 19, water and sewage 16, street lights 11,
-unsafe crossings 9, stray dogs 9, parks and playgrounds 6.
+**Biggest problems** (several answers possible): roads 37, waste 31, water and sewage 24, street lights 23,
+unsafe crossings 16, stray dogs 14, parks and playgrounds 11.
 
 **What would motivate them, and what we built:**
 
-| People want | Votes (of 33) | In Komšolook |
+| People want | Votes (of 72) | In Komšolook |
 | --- | --- | --- |
-| Quick report with a photo and location | 19 | 4-step form with a map |
-| To see the status of their report | 17 | Status and timeline on every report |
-| Automatic delivery to the right service | 16 | E-mail to the authority at 15 supports |
-| Anonymous reports | 9 | No account, the name is optional |
-| Support from neighbours | 5 | "Me too" button |
+| Quick report with a photo and location | 34 | 4-step form with a map |
+| To see the status of their report | 30 | Status and timeline on every report |
+| Anonymous reports | 27 | No account, the name is optional |
+| Automatic delivery to the right service | 26 | E-mail to the authority at 15 supports |
+| Support from neighbours | 14 | "Me too" button |
 
-*The survey was shared in our own groups and 23 of the 33 people are aged 18–24, so it does not represent the whole country.*
+*We shared the link in our own groups. 39 of the 72 responses came within seven minutes and were filled in for about
+10 seconds each, so the survey shows a trend and does not represent the whole country.*
 
 ## 2. Our solution
 

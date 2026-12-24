@@ -11,6 +11,38 @@ A community platform where neighbours **report local issues**, **support each ot
 
 Potholes, broken street lights, overflowing bins and dangerous crossings are usually reported in Facebook groups or not at all. Single complaints get lost, the same problem is reported ten times, and the municipality has no idea which problem affects the most people.
 
+### What people told us
+
+We ran an anonymous online survey with 10 questions and received **72 responses**. The clearest result: in **35 of 72
+answers** the person never reported a problem, and of the 37 who did, only **17** say it was solved.
+
+| Question | Result |
+| --- | --- |
+| Notice problems at least a few times a month | 62 (86%) |
+| Never reported a problem | 35 (49%) |
+| – did not know whom to contact | 19 |
+| – thought it would not help | 16 |
+| Reported a problem and it was solved | 17 of 37 |
+| How hard is it to report? (5 = very hard) | 3.4 |
+| Satisfied with how fast problems are solved? (5 = fully) | 2.4 |
+| Would definitely or probably use an app like this | 48 (67%) |
+
+**Biggest problems** (several answers possible): roads 37, waste 31, water and sewage 24, street lights 23,
+unsafe crossings 16, stray dogs 14, parks and playgrounds 11.
+
+**What would motivate them, and what we built:**
+
+| People want | Votes (of 72) | In Komšolook |
+| --- | --- | --- |
+| Quick report with a photo and location | 34 | 4-step form with a map |
+| To see the status of their report | 30 | Status and timeline on every report |
+| Anonymous reports | 27 | No account, the name is optional |
+| Automatic delivery to the right service | 26 | E-mail to the authority at 15 supports |
+| Support from neighbours | 14 | "Me too" button |
+
+*We shared the link in our own groups. 39 of the 72 responses came within seven minutes and were filled in for about
+10 seconds each, so the survey shows a trend and does not represent the whole country.*
+
 ## 2. Our solution
 
 | Feature | What it does |

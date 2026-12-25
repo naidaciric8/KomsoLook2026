@@ -84,7 +84,7 @@ export default function IssueDetail() {
                 <dd>{formatDate(issue.createdAt)}</dd>
               </div>
             </dl>
-          
+
             {/* small map with this one report – older reports without a location skip it */}
             {issue.lat !== null && issue.lng !== null && (
               <div className="map-frame detail__map">

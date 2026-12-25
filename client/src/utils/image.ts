@@ -1,6 +1,6 @@
 /**
  * Reads an image file and shrinks it to max `maxSize` px using a canvas,
- * so photos stay small enough for localStorage.
+ * so photos stay small enough to be sent to the server and saved in the database.
  */
 export function resizeImage(file: File, maxSize = 900): Promise<string> {
   return new Promise((resolve, reject) => {

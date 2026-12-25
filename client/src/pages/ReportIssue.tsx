@@ -15,7 +15,7 @@ export default function ReportIssue() {
   const actionData = useActionData<typeof action>();
   const { issues } = useLoaderData<typeof loader>();
   const navigation = useNavigation();
-  const neighbor = getNeighbor(); 
+  const neighbor = getNeighbor();
   const { t } = useSettings();
   useDocumentTitle(t.report.title);
 

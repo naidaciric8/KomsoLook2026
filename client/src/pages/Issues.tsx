@@ -24,7 +24,8 @@ export default function Issues() {
     const values: Record<string, string> = { q, category, status, neighborhood, sort };
     for (const [name, value] of Object.entries(values)) {
       const field = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
-      if (field && field.value !== value) field.value = value;
+      // skip the field the user is typing in, otherwise fast typing loses letters
+      if (field && field !== document.activeElement && field.value !== value) field.value = value;
     }
   }, [q, category, status, neighborhood, sort]);
 

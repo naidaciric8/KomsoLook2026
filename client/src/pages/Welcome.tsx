@@ -1,4 +1,4 @@
-import { Form, Link, useActionData, useNavigation } from 'react-router';
+import { Form, Link, useActionData, useNavigation, useSearchParams } from 'react-router';
 import Logo from '../components/Logo';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useSettings } from '../i18n/useSettings';
@@ -7,6 +7,7 @@ import type { action } from '../loaders/welcome';
 export default function Welcome() {
   const result = useActionData<typeof action>();
   const navigation = useNavigation();
+  const [searchParams] = useSearchParams();
   const { t, language, toggleLanguage } = useSettings();
   useDocumentTitle(t.welcome.title);
 
@@ -30,6 +31,7 @@ export default function Welcome() {
       <main className="welcome__main">
         <h1>{t.welcome.title}</h1>
         <p className="welcome__intro">{t.welcome.intro}</p>
+        {searchParams.has('expired') && <p className="form-error" role="alert">{t.official.sessionExpired}</p>}
 
         <div className="welcome__choices">
           <Form method="post" className="role-card">
@@ -50,7 +52,7 @@ export default function Welcome() {
               {t.welcome.password}
               <input type="password" name="password" className="input" required autoComplete="current-password" />
             </label>
-            {result?.error && <p className="form-error">{t.welcome[result.error]}</p>}
+            {result?.error && <p className="form-error" role="alert">{t.welcome[result.error]}</p>}
             <button type="submit" className="btn btn--light btn--block" disabled={isChecking}>
               {isChecking ? t.welcome.checking : t.welcome.officialCta}
             </button>

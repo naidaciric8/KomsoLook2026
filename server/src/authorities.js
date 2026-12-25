@@ -1,8 +1,11 @@
 // Who receives a report. This is the ONLY list of real local companies in the project:
 // the server uses it for the e-mail and sends `localAuthority` with every issue to the client.
 
-// General service per category, used when we do not know the real company in that city.
-export const GENERAL_AUTHORITIES = {
+import { AUTHORITIES } from './constants.js';
+
+// General service per category in Bosnian (the English names are AUTHORITIES in constants.js),
+// used when we do not know the real company in that city.
+const GENERAL_AUTHORITIES = {
   roads: 'Direkcija za ceste',
   lighting: 'Služba za javnu rasvjetu',
   waste: 'Komunalno preduzeće za otpad',
@@ -32,6 +35,7 @@ export function getLocalAuthority(city, category) {
 }
 
 /** Full name used in the e-mail: the real company, otherwise the city's general service. */
-export function getAuthority(city, category) {
-  return getLocalAuthority(city, category) ?? `${GENERAL_AUTHORITIES[category]} – ${city}`;
+export function getAuthority(city, category, language) {
+  const general = language === 'bs' ? GENERAL_AUTHORITIES : AUTHORITIES;
+  return getLocalAuthority(city, category) ?? `${general[category]} – ${city}`;
 }

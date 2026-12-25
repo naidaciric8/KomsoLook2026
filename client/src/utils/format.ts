@@ -28,7 +28,7 @@ const BS_UNITS: Record<Unit, [string, string, string]> = {
   minute: ['minutu', 'minute', 'minuta'],
 };
 
-function bosnianPlural(value: number, forms: [string, string, string]): string {
+export function bosnianPlural(value: number, forms: [string, string, string]): string {
   const lastTwo = value % 100;
   const last = value % 10;
   if (last === 1 && lastTwo !== 11) return forms[0];

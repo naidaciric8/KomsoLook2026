@@ -17,7 +17,7 @@ interface Props {
 export default function IssueCard({ issue, score, rank }: Props) {
   const category = CATEGORIES[issue.category];
   const { t } = useSettings();
-  const { timeAgo } = useFormat();
+  const { timeAgo, authorName } = useFormat();
 
   return (
     <article className="issue-card">
@@ -49,7 +49,7 @@ export default function IssueCard({ issue, score, rank }: Props) {
           <SupportButton issue={issue} />
         </div>
         <p className="issue-card__time">
-          {t.card.by} {issue.author} · {timeAgo(issue.createdAt)} · 💬 {issue.comments.length}
+          {t.card.by} {authorName(issue.author)} · {timeAgo(issue.createdAt)} · 💬 {issue.comments.length}
         </p>
       </div>
     </article>

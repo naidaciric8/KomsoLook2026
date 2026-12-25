@@ -1,17 +1,6 @@
-import { createContext, useEffect, useState, type ReactNode } from 'react';
-import { translations, type Language, type Translations } from './translations';
-
-export type Theme = 'light' | 'dark';
-
-export interface SettingsValue {
-  language: Language;
-  theme: Theme;
-  t: Translations;
-  toggleLanguage: () => void;
-  toggleTheme: () => void;
-}
-
-export const SettingsContext = createContext<SettingsValue | null>(null);
+import { useEffect, useState, type ReactNode } from 'react';
+import { translations, type Language } from './translations';
+import { SettingsContext, type SettingsValue, type Theme } from './useSettings';
 
 function initialTheme(): Theme {
   const saved = localStorage.getItem('komsolook:theme');

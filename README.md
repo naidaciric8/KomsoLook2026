@@ -125,7 +125,7 @@ Open **http://localhost:5173**
 
 ## 4b. E-mail to the authority (optional)
 
-When a report reaches 15 supports (or an official sets it to "sent"), the server sends an **urgent e-mail** (marked as important) with the title, description, location, category, number of supports and a link to the report. Code: `server/src/mailer.js`, called from `toggleSupport()` and `updateIssueStatus()` in `server/src/repository.js`.
+When a report reaches 15 supports (or an official sets it to "sent"), the server sends an **urgent e-mail** (marked as important) with the title, description, location, category, number of supports and a link to the report. The e-mail is in the language chosen in the app (English or Bosnian). Code: `server/src/mailer.js`, called from `toggleSupport()` and `updateIssueStatus()` in `server/src/repository.js`.
 
 To turn it on:
 
@@ -176,6 +176,7 @@ KomsoLook2026/
 │       ├── constants.js    ← categories, support threshold
 │       ├── authorities.js  ← real local companies (the only list)
 │       ├── mailer.js       ← urgent e-mail to the authority
+│       ├── mailTexts.js    ← texts of the e-mail (en + bs)
 │       ├── auth.js         ← official login (token)
 │       ├── seed.js         ← demo data
 │       └── routes/

@@ -17,7 +17,7 @@ const app = express();
 seedIfEmpty();
 
 app.use(cors());
-app.use(express.json({ limit: '5mb' })); // photos are sent as base64 
+app.use(express.json({ limit: '5mb' })); // photos are sent as base64
 // requests without a body get an empty object, so the routes can answer 400
 app.use((req, res, next) => {
   req.body ??= {};
@@ -40,15 +40,15 @@ app.get('/api/stats', (req, res) => {
 
 // Puts the demo data back
 app.post('/api/reset', requireOfficial, (req, res) => {
-   seedDatabase();
+  seedDatabase();
   res.json({ ok: true });
 });
 
 app.use((req, res) => {
   res.status(404).json({ message: `Route ${req.method} ${req.url} not found` });
 });
-// central error handler – any thrown error ends up here
 
+// central error handler – any thrown error ends up here
 app.use((error, req, res, _next) => {
   if (error.type === 'entity.parse.failed') {
     return res.status(400).json({ message: 'Invalid JSON.' });
@@ -56,8 +56,8 @@ app.use((error, req, res, _next) => {
   console.error(error);
   res.status(500).json({ message: 'Something went wrong on the server.' });
 });
- 
+
 // exported so the tests can stop the server when they finish
 export const server = app.listen(PORT, () => {
-    console.log(`✔ Komšolook API running on http://localhost:${PORT}`);
+  console.log(`✔ Komšolook API running on http://localhost:${PORT}`);
 });

@@ -1,6 +1,6 @@
 import type { Issue } from '../types';
-// Real cities of Bosnia and Herzegovina and the real public utility companies that
-// handle reports there. The reports in the demo data are made up, the places are not.
+
+// Real cities of Bosnia and Herzegovina. The reports in the demo data are made up, the places are not.
 
 export const REGIONS = ['Federacija BiH', 'Republika Srpska', 'Brčko distrikt BiH'] as const;
 export type Region = (typeof REGIONS)[number];
@@ -47,10 +47,6 @@ export const CITIES_BY_REGION = REGIONS.map((region) => ({
   cities: CITIES.filter((city) => city.region === region).map((city) => city.name),
 }));
 
-/**
- * Real companies responsible for a category in a given city.
- * When a city/category is not listed here, the general authority name from translations is used.
- */
 /**
  * Who should receive a report: the real local company (sent by the server), otherwise the
  * city's general service in the current language. The list of real companies lives only in

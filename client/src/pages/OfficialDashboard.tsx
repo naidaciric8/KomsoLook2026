@@ -149,7 +149,8 @@ function OfficialRow({ issue, score, rank }: { issue: Issue; score: number; rank
           <select
             name="status"
             className="input input--small"
-            defaultValue={issue.status}
+            // the new value right away while it is being saved, otherwise the value from the server
+            value={String(fetcher.formData?.get('status') ?? issue.status)}
             onChange={(e) => fetcher.submit(e.currentTarget.form)}
             aria-label={t.board.changeStatus}
           >

@@ -130,7 +130,7 @@ export function insertIssue(input, neighborId) {
  * Adds or removes a neighbour's support.
  * Business rule: when an OPEN issue reaches SUPPORT_THRESHOLD it is sent to the responsible authority.
  */
-export function toggleSupport(issueId, neighborId) {
+export function toggleSupport(issueId, neighborId, language = 'en') {
   const issue = db.prepare('SELECT id, status, category FROM issues WHERE id = ?').get(issueId);
   if (!issue) return null;
 
@@ -158,7 +158,7 @@ export function toggleSupport(issueId, neighborId) {
 
   const updated = findIssueById(issueId);
   // the e-mail is sent in the background, so the neighbour does not wait for Gmail
-  if (justSent) sendIssueToAuthority(updated);
+  if (justSent) sendIssueToAuthority(updated, language);
   return updated;
 }
 
@@ -176,7 +176,7 @@ export function insertComment(issueId, author, text) {
   return findIssueById(issueId);
 }
 
-export function updateIssueStatus(issueId, status) {
+export function updateIssueStatus(issueId, status, language = 'en') {
   const issue = db.prepare('SELECT status FROM issues WHERE id = ?').get(issueId);
   if (!issue) return null;
 
@@ -189,7 +189,7 @@ export function updateIssueStatus(issueId, status) {
 
   const updated = findIssueById(issueId);
   // an official can also send an issue manually from the official page
-  if (status === 'sent' && issue.status !== 'sent') sendIssueToAuthority(updated);
+  if (status === 'sent' && issue.status !== 'sent') sendIssueToAuthority(updated, language);
   return updated;
 }
 

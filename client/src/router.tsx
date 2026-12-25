@@ -1,6 +1,5 @@
 import { createBrowserRouter, redirect } from 'react-router';
 import Layout from './components/Layout';
-import { resetDemoData } from './data/api';
 import { getRole } from './data/session';
 import About from './pages/About';
 import ErrorPage from './pages/ErrorPage';
@@ -20,7 +19,7 @@ import { action as commentAction, loader as issueLoader, supportAction } from '.
 import { loader as issuesLoader } from './loaders/issues';
 import { loader as mapLoader } from './loaders/map';
 import { action as newPetitionAction, loader as newPetitionLoader } from './loaders/newPetition';
-import { loader as officialLoader, statusAction } from './loaders/official';
+import { loader as officialLoader, resetAction, statusAction } from './loaders/official';
 import { action as signAction, loader as petitionLoader } from './loaders/petitionDetail';
 import { loader as petitionsLoader } from './loaders/petitions';
 import { loader as priorityLoader } from './loaders/priority';
@@ -35,9 +34,11 @@ export const router = createBrowserRouter([
     element: <Layout />,
     errorElement: <ErrorPage />,
     // nobody enters the app before choosing a role
-    loader: () => {
-      if (!getRole()) throw redirect('/welcome');
-      return null;
+    loader: ({ request }) => {
+      if (getRole()) return null;
+      // remember the page, so a shared link still opens it after the choice
+      const { pathname, search } = new URL(request.url);
+      throw redirect(pathname === '/' ? '/welcome' : `/welcome?next=${encodeURIComponent(pathname + search)}`);
     },
     children: [
       { index: true, element: <Home />, loader: homeLoader },
@@ -54,13 +55,7 @@ export const router = createBrowserRouter([
       { path: 'about', element: <About /> },
       { path: 'official', element: <OfficialDashboard />, loader: officialLoader },
       { path: 'official/:issueId/status', action: statusAction },
-      {
-        path: 'reset',
-        action: async () => {
-          await resetDemoData();
-          return redirect('/');
-        },
-      },
+      { path: 'reset', action: resetAction },
       { path: '*', loader: () => { throw new Response('Page not found', { status: 404 }); } },
     ],
   },

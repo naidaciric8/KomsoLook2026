@@ -14,11 +14,12 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useFormat } from '../hooks/useFormat';
 import { useSettings } from '../i18n/useSettings';
 import type { loader, action } from '../loaders/issueDetail';
+import type { IssueStatus } from '../types';
 
 export default function IssueDetail() {
   const { issue, score, rank, linkedPetitions } = useLoaderData<typeof loader>();
   const { t } = useSettings();
-  const { timeAgo, formatDate } = useFormat();
+  const { timeAgo, formatDate, authorName } = useFormat();
   const category = CATEGORIES[issue.category];
   const authority = getAuthority(issue, t.categories[issue.category].authority);
   useDocumentTitle(issue.title);
@@ -26,6 +27,12 @@ export default function IssueDetail() {
   const [searchParams] = useSearchParams();
   const isNew = searchParams.get('new') === '1';
   const remaining = Math.max(0, SUPPORT_THRESHOLD - issue.supporters.length);
+
+  function historyNote(status: IssueStatus, index: number) {
+    if (status === 'sent') return t.history.sent(authority);
+    if (status === 'open' && index > 0) return t.history.reopened; // only the first "open" is the report itself
+    return t.history[status];
+  }
 
   return (
     <section className="section">
@@ -58,7 +65,7 @@ export default function IssueDetail() {
 
             <h1 className="detail__title">{issue.title}</h1>
             <p className="detail__info">
-              📍 {issue.address}, {issue.neighborhood} · {t.detail.reportedBy} <strong>{issue.author === 'Anonymous' ? t.report.anonymous : issue.author}</strong>{' '}
+              📍 {issue.address}, {issue.neighborhood} · {t.detail.reportedBy} <strong>{authorName(issue.author)}</strong>{' '}
               {timeAgo(issue.createdAt)}
             </p>
             <p className="detail__desc">{issue.description}</p>
@@ -115,7 +122,7 @@ export default function IssueDetail() {
                   <li key={index} className={`timeline__item timeline__item--${step.status}`}>
                     <strong>{t.statuses[step.status]}</strong>
                     {/* the note is built from the status so it is always in the chosen language */}
-                    <span>{step.status === 'sent' ? t.history.sent(authority) : t.history[step.status]}</span>
+                    <span>{historyNote(step.status, index)}</span>
                     <small>{formatDate(step.date)}</small>
                   </li>
                 ))}
@@ -199,7 +206,7 @@ function Comments() {
           placeholder={t.detail.commentPlaceholder}
           aria-label={t.detail.comment}
         />
-        {fetcher.data?.error && <p className="form-error">{t.errors[fetcher.data.error]}</p>}
+        {fetcher.data?.error && <p className="form-error" role="alert">{t.errors[fetcher.data.error]}</p>}
         <button type="submit" className="btn btn--dark" disabled={isSending}>
           {isSending ? t.detail.posting : t.detail.post}
         </button>

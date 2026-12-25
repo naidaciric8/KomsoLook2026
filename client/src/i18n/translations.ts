@@ -2,6 +2,7 @@
 // `bs` must have exactly the same shape as `en` – TypeScript reports any missing text.
 
 import type { Category, IssueStatus, Severity } from '../types';
+import { bosnianPlural } from '../utils/format';
 
 export type Language = 'en' | 'bs';
 
@@ -52,6 +53,7 @@ const en = {
   } satisfies Record<IssueStatus, string>,
   history: {
     open: 'Reported by a neighbour',
+    reopened: 'Opened again',
     sent: (authority: string) => `Sent to ${authority}`,
     in_progress: 'Authority started working on it',
     resolved: 'Problem fixed 🎉',
@@ -341,6 +343,9 @@ const en = {
 
 export type Translations = typeof en;
 
+/** 1 podrška, 2–4 podrške, 5+ podrški */
+const SUPPORTS_BS: [string, string, string] = ['podrška', 'podrške', 'podrški'];
+
 const bs: Translations = {
   nav: {
     issues: 'Problemi',
@@ -388,6 +393,7 @@ const bs: Translations = {
   },
   history: {
     open: 'Prijavila komšija',
+    reopened: 'Ponovo otvoreno',
     sent: (authority: string) => `Poslano: ${authority}`,
     in_progress: 'Nadležni su počeli raditi na tome',
     resolved: 'Problem riješen 🎉',
@@ -470,7 +476,7 @@ const bs: Translations = {
     reportedOn: 'Prijavljeno',
     communityPriority: 'Prioritet zajednice',
     affected: 'I tebe ovo pogađa? Klikni – svaka podrška podiže prioritet.',
-    remaining: (n: number) => `Još ${n} ${n === 1 ? 'podrška' : 'podrški'} dok se ovo ne pošalje službi:`,
+    remaining: (n: number) => `Još ${n} ${bosnianPlural(n, SUPPORTS_BS)} dok se ovo ne pošalje službi:`,
     share: '🔗 Podijeli s komšijama',
     copied: '✔ Link kopiran',
     timeline: 'Tok događaja',
@@ -527,7 +533,7 @@ const bs: Translations = {
     open: 'Otvori veliku mapu',
     clickHint: 'Klikni za veliku mapu',
     openReport: 'Otvori prijavu →',
-    supports: (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'podrška' : 'podrški'}`,
+    supports: (n: number) => `${n} ${bosnianPlural(n, SUPPORTS_BS)}`,
     noLocation: (n: number) => `Starije prijave bez mjesta na mapi: ${n}`,
     updated: 'Uživo – osvježava se svakih 10 s',
   },

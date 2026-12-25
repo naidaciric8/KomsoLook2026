@@ -8,7 +8,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
   // the page from a shared link; only addresses inside our app ("//other.com" would leave it)
   const next = new URL(request.url).searchParams.get('next') ?? '';
-  const target = next.startsWith('/') && !next.startsWith('//') ? next : null; 
+  const target = next.startsWith('/') && !next.startsWith('//') ? next : null;
 
   if (formData.get('role') === 'citizen') {
     enterAsCitizen();
@@ -20,8 +20,8 @@ export async function action({ request }: ActionFunctionArgs) {
     enterAsOfficial(token);
     return redirect(target ?? '/official');
   } catch (error) {
-      if (error instanceof UnauthorizedError) return { error: 'wrongPassword' } as const;
-      if (error instanceof MessageError && error.key === 'tooMany') return { error: 'tooMany' } as const;
-      return { error: 'serverDown' } as const;
+    if (error instanceof UnauthorizedError) return { error: 'wrongPassword' } as const;
+    if (error instanceof MessageError && error.key === 'tooMany') return { error: 'tooMany' } as const;
+    return { error: 'serverDown' } as const;
   }
 }

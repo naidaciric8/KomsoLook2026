@@ -1,5 +1,5 @@
 import { redirect, type ActionFunctionArgs } from 'react-router';
-import { loginOfficial, UnauthorizedError } from '../data/api';
+import { loginOfficial, MessageError, UnauthorizedError } from '../data/api';
 import { enterAsCitizen, enterAsOfficial } from '../data/session';
 
 /** Both buttons post to this action. `role` tells which one was pressed. */
@@ -20,6 +20,8 @@ export async function action({ request }: ActionFunctionArgs) {
     enterAsOfficial(token);
     return redirect(target ?? '/official');
   } catch (error) {
-    return { error: error instanceof UnauthorizedError ? 'wrongPassword' : 'serverDown' } as const;
+      if (error instanceof UnauthorizedError) return { error: 'wrongPassword' } as const;
+      if (error instanceof MessageError && error.key === 'tooMany') return { error: 'tooMany' } as const;
+      return { error: 'serverDown' } as const;
   }
 }

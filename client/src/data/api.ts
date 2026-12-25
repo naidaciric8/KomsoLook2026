@@ -51,6 +51,7 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
   if (response.status === 400) throw new MessageError('badRequest');
   if (response.status === 429) throw new MessageError('tooMany');
   if (response.status === 401) throw new UnauthorizedError(data.message ?? 'Unauthorized');
+  if (response.status === 502) throw new MessageError('offline'); // Vite answers 502 when the API is not running  
   if (response.status === 404) throw new Response(data.message ?? 'Not found', { status: 404 });
   if (!response.ok) throw new Error(data.message ?? `Request failed (${response.status})`);
 

@@ -1,7 +1,13 @@
 import { redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
-import { checkOfficial, getIssuesByPriority, setIssueStatus, UnauthorizedError } from '../data/api';
+import { checkOfficial, getIssuesByPriority, resetDemoData, setIssueStatus, UnauthorizedError } from '../data/api';
 import { clearSession, getRole } from '../data/session';
 import type { IssueStatus } from '../types';
+
+/** The token is no longer valid (e.g. the server was restarted): forget it and ask for the password again. */
+function logInAgain() {
+  clearSession();
+  return redirect('/welcome?expired=1');
+}
 
 /** Only officials may open this page – everybody else goes to the welcome screen. */
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -11,10 +17,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   try {
     await checkOfficial();
   } catch (error) {
-    if (error instanceof UnauthorizedError) {
-      clearSession();
-      throw redirect('/welcome');
-    }
+    if (error instanceof UnauthorizedError) throw logInAgain();
     throw error;
   }
 
@@ -47,11 +50,18 @@ export async function statusAction({ request, params }: ActionFunctionArgs) {
     await setIssueStatus(params.issueId ?? '', formData.get('status') as IssueStatus);
     return { ok: true };
   } catch (error) {
-    // the server was restarted or the token is wrong → log in again
-    if (error instanceof UnauthorizedError) {
-      clearSession();
-      return redirect('/welcome');
-    }
+    if (error instanceof UnauthorizedError) return logInAgain();
+    throw error;
+  }
+}
+
+/** POST /reset – puts the demo data back (button in the footer). */
+export async function resetAction() {
+  try {
+    await resetDemoData();
+    return redirect('/');
+  } catch (error) {
+    if (error instanceof UnauthorizedError) return logInAgain();
     throw error;
   }
 }

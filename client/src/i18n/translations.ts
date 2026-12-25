@@ -259,6 +259,7 @@ const en = {
     officialCta: 'Log in as an official',
     checking: 'Checking…',
     wrongPassword: 'Wrong password. Try again.',
+    tooMany: 'Too many attempts. Wait a minute and try again.',
     serverDown: 'Cannot reach the server. Is npm run dev running?',
   },
   official: {
@@ -593,6 +594,7 @@ const bs: Translations = {
     officialCta: 'Prijavi se kao službenik',
     checking: 'Provjeravam…',
     wrongPassword: 'Pogrešna lozinka. Pokušaj ponovo.',
+    tooMany: 'Previše pokušaja. Sačekaj minutu pa pokušaj ponovo.',
     serverDown: 'Server nije dostupan. Da li radi npm run dev?',
   },
   official: {

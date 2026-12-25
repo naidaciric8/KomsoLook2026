@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { loginOfficial, logoutOfficial, requireOfficial, tokenFrom } from '../auth.js';
+import { loginLimiter } from '../rateLimit.js';
 
 const router = Router();
 
 // POST /api/auth/official – { password } → { token }
-router.post('/official', (req, res) => {
+router.post('/official', loginLimiter, (req, res) => {
   const token = loginOfficial(req.body.password);
   if (!token) return res.status(401).json({ message: 'Wrong password.' });
   res.json({ token });

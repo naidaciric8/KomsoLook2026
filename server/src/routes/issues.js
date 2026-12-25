@@ -14,6 +14,9 @@ import { text, validateIssue } from '../validation.js';
 
 const router = Router();
 
+/** The app's language, sent by the client with every request. The e-mail to the authority uses it. */
+const languageOf = (req) => (req.get('Accept-Language') === 'bs' ? 'bs' : 'en');
+
 // GET /api/issues – all issues, newest first (?sort=priority – most urgent first)
 router.get('/', (req, res) => {
   const issues = findAllIssues();
@@ -43,7 +46,7 @@ router.post('/:id/support', supportLimiter, (req, res) => {
   const neighborId = text(req.body.neighborId);
   if (!neighborId) return res.status(400).json({ message: 'Missing neighbour id.' });
 
-  const issue = toggleSupport(req.params.id, neighborId);
+  const issue = toggleSupport(req.params.id, neighborId, languageOf(req));
   if (!issue) return res.status(404).json({ message: 'Issue not found' });
   res.json(issue);
 });
@@ -65,7 +68,7 @@ router.patch('/:id/status', requireOfficial, (req, res) => {
   const status = text(req.body.status);
   if (!STATUSES.includes(status)) return res.status(400).json({ message: 'Invalid status.' });
 
-  const issue = updateIssueStatus(req.params.id, status);
+  const issue = updateIssueStatus(req.params.id, status, languageOf(req));
   if (!issue) return res.status(404).json({ message: 'Issue not found' });
   res.json(issue);
 });

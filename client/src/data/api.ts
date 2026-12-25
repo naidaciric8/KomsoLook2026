@@ -32,7 +32,8 @@ export class MessageError extends Error {
 async function request<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
   let response: Response;
   try {
-    const headers: Record<string, string> = {};
+    // the language chosen in the app (SettingsContext saves it on <html lang>)
+    const headers: Record<string, string> = { 'Accept-Language': document.documentElement.lang };
     if (options.body) headers['Content-Type'] = 'application/json';
     if (getToken()) headers.Authorization = `Bearer ${getToken()}`; // only officials have a token
 

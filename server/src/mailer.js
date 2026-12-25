@@ -7,27 +7,12 @@ import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
 import { rootCertificates } from 'node:tls';
 import { getAuthority } from './authorities.js';
+import { MAIL_TEXTS } from './mailTexts.js';
 
 const { MAIL_USER, MAIL_APP_PASSWORD, MAIL_TO, APP_URL = 'http://localhost:5173' } = process.env;
 
 const LOGO_PATH = fileURLToPath(new URL('./assets/logo.png', import.meta.url));
 
-const CATEGORY_LABELS = {
-  roads: 'Ceste i trotoari',
-  lighting: 'Javna rasvjeta',
-  waste: 'Otpad i smeće',
-  water: 'Voda i kanalizacija',
-  parks: 'Parkovi i zelenilo',
-  safety: 'Saobraćaj i sigurnost',
-  other: 'Ostalo',
-};
-
-const SEVERITY_LABELS = {
-  low: 'Niska',
-  medium: 'Srednja',
-  high: 'Visoka',
-  critical: 'Kritična – neposredna opasnost',
-};
 
 /** Escapes text so user input cannot break the HTML of the e-mail. */
 function escapeHtml(value) {
@@ -38,10 +23,9 @@ function escapeHtml(value) {
     .replaceAll('"', '&quot;');
 }
 
-function formatDate(iso) {
-  const d = new Date(iso);
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}. u ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function formatDate(iso, language) {
+  const locale = language === 'bs' ? 'bs-BA' : 'en-GB';
+  return new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 /** One row of the details table. */
@@ -53,10 +37,14 @@ function row(label, value) {
     </tr>`;
 }
 
-export function buildEmail(issue) {
-  const authority = getAuthority(issue.neighborhood, issue.category);
+/** Builds the e-mail in the given language ('en' or 'bs'). The title and description stay as the citizen wrote them. */
+export function buildEmail(issue, language) {
+  const t = MAIL_TEXTS[language];
+  const authority = getAuthority(issue.neighborhood, issue.category, language);
+  const author = issue.author === 'Anonymous' ? t.anonymous : issue.author;
+  const supports = issue.supporters.length;
   const link = `${APP_URL}/issues/${issue.id}`;
-  const subject = `[Komšolook] HITNO: ${issue.title} – ${issue.address}, ${issue.neighborhood}`;
+  const subject = `[Komšolook] ${t.urgent}: ${issue.title} – ${issue.address}, ${issue.neighborhood}`;
   const isCritical = issue.severity === 'critical';
 
   const html = `
@@ -70,55 +58,54 @@ export function buildEmail(issue) {
       </tr>
       <tr>
         <td style="padding:14px 28px;background:#e0301e;color:#ffffff;font-size:14px;font-weight:bold;letter-spacing:.5px">
-          &#9888; HITNA PRIJAVA GRAĐANA – ${issue.supporters.length} komšija traži reakciju
+          &#9888; ${t.heading(supports)}
         </td>
       </tr>
       <tr>
         <td style="padding:28px">
-          <p style="margin:0 0 6px;color:#6b645a;font-size:14px">Za: <strong style="color:#151311">${escapeHtml(authority)}</strong></p>
+          <p style="margin:0 0 6px;color:#6b645a;font-size:14px">${t.to}: <strong style="color:#151311">${escapeHtml(authority)}</strong></p>
           <h1 style="margin:0 0 16px;color:#151311;font-family:Georgia,serif;font-size:26px;line-height:1.2">${escapeHtml(issue.title)}</h1>
           <p style="margin:0 0 20px;color:#3d3832;font-size:15px;line-height:1.6">${escapeHtml(issue.description)}</p>
-          ${issue.photo ? '<img src="cid:issue-photo" alt="Fotografija problema" style="display:block;width:100%;max-width:544px;border-radius:12px;margin:0 0 20px">' : ''}
+          ${issue.photo ? `<img src="cid:issue-photo" alt="${t.photo}" style="display:block;width:100%;max-width:544px;border-radius:12px;margin:0 0 20px">` : ''}
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-            ${row('Lokacija', `${escapeHtml(issue.address)}, ${escapeHtml(issue.neighborhood)}`)}
-            ${row('Kategorija', CATEGORY_LABELS[issue.category])}
-            ${row('Hitnost', `<span style="color:${isCritical ? '#e0301e' : '#151311'}">${SEVERITY_LABELS[issue.severity]}</span>`)}
-            ${row('Podrška komšija', `${issue.supporters.length} &#9995;`)}
-            ${row('Prijavio/la', escapeHtml(issue.author))}
-            ${row('Prijavljeno', formatDate(issue.createdAt))}
+            ${row(t.location, `${escapeHtml(issue.address)}, ${escapeHtml(issue.neighborhood)}`)}
+            ${row(t.category, t.categories[issue.category])}
+            ${row(t.severity, `<span style="color:${isCritical ? '#e0301e' : '#151311'}">${t.severities[issue.severity]}</span>`)}
+            ${row(t.supports, `${supports} &#9995;`)}
+            ${row(t.author, escapeHtml(author))}
+            ${row(t.date, formatDate(issue.createdAt, language))}
           </table>
           <p style="margin:26px 0 0">
-            <a href="${link}" style="display:inline-block;background:#e0301e;color:#ffffff;text-decoration:none;font-weight:bold;padding:13px 26px;border-radius:999px">Otvori prijavu &rarr;</a>
+            <a href="${link}" style="display:inline-block;background:#e0301e;color:#ffffff;text-decoration:none;font-weight:bold;padding:13px 26px;border-radius:999px">${t.open} &rarr;</a>
           </p>
         </td>
       </tr>
       <tr>
         <td style="padding:16px 28px;background:#f3efe6;color:#6b645a;font-size:12px;line-height:1.5">
-          Ova poruka je automatski poslana jer je prijava dostigla dovoljan broj podrški na platformi Komšolook.
-          Molimo vas da status prijave ažurirate kada počnete s radom.
+          ${t.footer}
         </td>
       </tr>
     </table>
   </div>`;
 
   const text = [
-    `HITNA PRIJAVA GRAĐANA – ${issue.supporters.length} komšija traži reakciju`,
-    `Za: ${authority}`,
+    t.heading(supports),
+    `${t.to}: ${authority}`,
     '',
     issue.title,
     issue.description,
     '',
-    `Lokacija: ${issue.address}, ${issue.neighborhood}`,
-    `Kategorija: ${CATEGORY_LABELS[issue.category]}`,
-    `Hitnost: ${SEVERITY_LABELS[issue.severity]}`,
-    `Prijavio/la: ${issue.author}`,
-    `Prijavljeno: ${formatDate(issue.createdAt)}`,
+    `${t.location}: ${issue.address}, ${issue.neighborhood}`,
+    `${t.category}: ${t.categories[issue.category]}`,
+    `${t.severity}: ${t.severities[issue.severity]}`,
+    `${t.author}: ${author}`,
+    `${t.date}: ${formatDate(issue.createdAt, language)}`,
     '',
-    `Otvori prijavu: ${link}`,
+    `${t.open}: ${link}`,
   ].join('\n');
 
   const attachments = [{ filename: 'logo.png', path: LOGO_PATH, cid: 'komsolook-logo' }];
-  if (issue.photo) attachments.push({ filename: 'fotografija.jpg', path: issue.photo, cid: 'issue-photo' });
+  if (issue.photo) attachments.push({ filename: 'photo.jpg', path: issue.photo, cid: 'issue-photo' });
 
   return { subject, html, text, attachments };
 }
@@ -145,13 +132,13 @@ const transporter =
     : null;
 
 /** Sends the "urgent" e-mail. Never throws – a failed e-mail must not break the app. */
-export async function sendIssueToAuthority(issue) {
+export async function sendIssueToAuthority(issue, language) {
   if (!transporter) {
     console.log('✉  E-mail skipped (no MAIL_USER / MAIL_APP_PASSWORD in server/.env)');
     return;
   }
   try {
-    const email = buildEmail(issue);
+    const email = buildEmail(issue, language);
     await transporter.sendMail({
       from: `"Komšolook" <${MAIL_USER}>`,
       to: MAIL_TO || MAIL_USER,

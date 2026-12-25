@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Form, Link, useActionData, useLoaderData, useNavigation } from 'react-router';
 import LocationPicker from '../components/LocationPicker';
 import { CATEGORIES, CATEGORY_KEYS, SEVERITY_KEYS } from '../data/constants';
@@ -22,7 +22,7 @@ export default function ReportIssue() {
   const [category, setCategory] = useState<Category | ''>('');
   const [description, setDescription] = useState('');
   const [photo, setPhoto] = useState('');
-  const [photoError, setPhotoError] = useState('');
+  const [photoError, setPhotoError] = useState(false);
   const [city, setCity] = useState(neighbor.neighborhood ?? '');
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
 
@@ -37,9 +37,20 @@ export default function ReportIssue() {
     setEditedFields([]);
   }
 
+  // after a failed submit, move to the first error (the button is at the bottom of a long form)
+  useEffect(() => {
+    if (actionData) document.querySelector('.form-error')?.scrollIntoView({ block: 'center' });
+  }, [actionData]);
+
   function markEdited(event: FormEvent<HTMLFormElement>) {
     const { name } = event.target as HTMLInputElement;
     if (name && !editedFields.includes(name)) setEditedFields([...editedFields, name]);
+  }
+
+  // a click on the map is not a form "change" event, so the old error is hidden here
+  function handleLocation(point: { lat: number; lng: number }) {
+    setLocation(point);
+    setEditedFields((fields) => [...fields, 'location']);
   }
 
   const similar = findSimilarIssues(issues, category, location);
@@ -48,17 +59,18 @@ export default function ReportIssue() {
   /** Shows the translated error message for one field (or nothing). */
   function errorFor(field: Field) {
     const key = errors[field];
-    return key && !editedFields.includes(field) ? <span className="form-error">{t.errors[key]}</span> : null;
+    return key && !editedFields.includes(field) ? <span className="form-error" role="alert">{t.errors[key]}</span> : null;
   }
 
   async function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    setPhotoError('');
+    setPhotoError(false);
     if (!file) return setPhoto('');
     try {
       setPhoto(await resizeImage(file));
-    } catch (error) {
-      setPhotoError((error as Error).message);
+    } catch {
+      setPhoto('');
+      setPhotoError(true);
     }
   }
 
@@ -161,7 +173,7 @@ export default function ReportIssue() {
                 {errorFor('address')}
               </label>
             </div>
-            <LocationPicker city={city} value={location} onChange={setLocation} />
+            <LocationPicker city={city} value={location} onChange={handleLocation} />
             {errorFor('location')}
             {similar.length > 0 && (
               <div className="similar-issues" role="status">
@@ -192,7 +204,7 @@ export default function ReportIssue() {
                 </span>
               )}
             </label>
-            {photoError && <p className="form-error">{photoError}</p>}
+            {photoError && <p className="form-error" role="alert">{t.errors.photo}</p>}
             <input type="hidden" name="photo" value={photo} />
 
             <label className="field">
